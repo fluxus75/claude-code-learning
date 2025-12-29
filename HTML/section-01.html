@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Code란? - 상세 가이드</title>
+    <link rel="stylesheet" href="common-styles.css">
+    <style>
+        /* Section-specific styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--apple-gradient-hero);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--apple-shadow-lg);
+            overflow: hidden;
+        }
+
+        .header p {
+            opacity: 0.95;
+            font-size: 1.05em;
+        }
+
+        .section h2 {
+            color: var(--apple-blue);
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--apple-blue);
+        }
+
+        .section h3 {
+            color: var(--apple-dark);
+        }
+
+        .description {
+            background: rgba(0, 122, 255, 0.05);
+            padding: var(--space-md);
+            border-left: 4px solid var(--apple-blue);
+            margin-bottom: var(--space-md);
+            border-radius: var(--radius-sm);
+            line-height: 1.7;
+        }
+
+        .comparison-table th {
+            background: var(--apple-gradient-primary);
+        }
+
+        .list-content {
+            margin: var(--space-md) 0;
+            line-height: 2;
+        }
+
+        .list-content ul, .list-content ol {
+            margin-left: 20px;
+        }
+
+        .list-content li {
+            margin-bottom: 8px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-md);
+        }
+
+        .nav-button {
+            flex: 1;
+            padding: 12px 20px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: 600;
+            text-align: center;
+            transition: all var(--transition-normal);
+        }
+
+        .nav-button.prev {
+            background: var(--apple-gray);
+            color: var(--apple-text);
+        }
+
+        .nav-button.prev:hover {
+            background: #E8E8ED;
+            opacity: 1;
+        }
+
+        .nav-button.next {
+            background: var(--apple-blue);
+            color: white;
+        }
+
+        .nav-button.next:hover {
+            background: #0051D5;
+            transform: translateX(3px);
+            opacity: 1;
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--apple-blue);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: all var(--transition-normal);
+            z-index: 999;
+            font-size: 1.5em;
+            box-shadow: var(--apple-shadow-md);
+        }
+
+        .back-to-top.show {
+            opacity: 1;
+        }
+
+        .back-to-top:hover {
+            background: #0051D5;
+            transform: translateY(-5px);
+            box-shadow: var(--apple-shadow-lg);
+        }
+
+        @media (max-width: 768px) {
+            .nav-buttons {
+                flex-direction: column;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                border-radius: 0;
+            }
+            .back-to-top {
+                display: none;
+            }
+            .nav-buttons {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>1️⃣ Claude Code란?</h1>
+            <p>기본 개념부터 능력까지 완벽히 이해하기</p>
+        </div>
+
+        <div class="breadcrumb">
+            <a href="index.html">📍 홈</a> > <strong>Claude Code란?</strong>
+        </div>
+
+        <div class="content">
+            <div class="section">
+                <div class="description">
+                    Claude Code는 터미널에서 실행되는 AI 에이전트입니다. 단순한 코드 제안 도구가 아니라, 당신의 전체 코드베이스를 이해하고 복잡한 멀티파일 작업을 자율적으로 수행합니다. 이것은 개발의 미래입니다.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>📊 전통적 개발 vs Agentic Coding</h2>
+                <p>Claude Code의 가치를 이해하기 위해 기존 방식과의 차이를 살펴봅시다.</p>
+
+                <table class="comparison-table">
+                    <tr>
+                        <th>구분</th>
+                        <th>전통적 코딩</th>
+                        <th>Agentic Coding (Claude Code)</th>
+                    </tr>
+                    <tr>
+                        <td><strong>범위</strong></td>
+                        <td>현재 파일만 분석</td>
+                        <td>전체 코드베이스 이해</td>
+                    </tr>
+                    <tr>
+                        <td><strong>작업 단위</strong></td>
+                        <td>함수/코드 조각</td>
+                        <td>완전한 기능 구현</td>
+                    </tr>
+                    <tr>
+                        <td><strong>자동화</strong></td>
+                        <td>제안만 제공</td>
+                        <td>계획→실행→검증 완전 자동화</td>
+                    </tr>
+                    <tr>
+                        <td><strong>테스트</strong></td>
+                        <td>수동 테스트</td>
+                        <td>자동 테스트 작성 및 실행</td>
+                    </tr>
+                    <tr>
+                        <td><strong>반복</strong></td>
+                        <td>개발자가 직접 처리</td>
+                        <td>오류 발생 시 자동 재시도</td>
+                    </tr>
+                    <tr>
+                        <td><strong>일관성</strong></td>
+                        <td>개발자가 맞춰야 함</td>
+                        <td>프로젝트 규칙 자동 학습</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="section">
+                <h2>🚀 Claude Code의 핵심 능력</h2>
+                <p>Claude Code가 실제로 할 수 있는 것들을 구체적으로 살펴봅시다.</p>
+
+                <div class="benefit-grid">
+                    <div class="benefit-item">
+                        <strong>📂 코드베이스 이해</strong>
+                        프로젝트 전체 구조를 파악하고 파일 간 관계를 추적합니다. package.json, requirements.txt, 폴더 구조, 코딩 스타일까지 자동으로 학습합니다.
+                    </div>
+                    <div class="benefit-item">
+                        <strong>🔧 멀티파일 작업</strong>
+                        여러 파일을 동시에 수정하고 일관성을 유지합니다. 데이터 모델 변경이 API, 프론트엔드, 테스트에 모두 반영됩니다.
+                    </div>
+                    <div class="benefit-item">
+                        <strong>⚡ 자동 실행</strong>
+                        Git, npm, pytest 등 도구를 자동으로 실행하고 결과를 분석합니다. 빌드 시스템도 자동으로 감지하고 사용합니다.
+                    </div>
+                    <div class="benefit-item">
+                        <strong>🧪 테스트 자동화</strong>
+                        테스트 작성, 실행, 결과 분석을 완전 자동화합니다. 테스트 커버리지가 낮으면 자동으로 추가 테스트를 작성합니다.
+                    </div>
+                    <div class="benefit-item">
+                        <strong>🔄 적응형 문제해결</strong>
+                        오류 발생 시 원인을 분석하고 자동으로 수정을 시도합니다. 첫 시도가 실패해도 계속 다른 방법을 시도합니다.
+                    </div>
+                    <div class="benefit-item">
+                        <strong>📋 패턴 학습</strong>
+                        프로젝트의 코딩 규칙과 패턴을 자동으로 학습합니다. 명칭 규칙, 폴더 구조, 라이브러리 사용법 등을 모두 파악합니다.
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>💡 실제 사용 예시</h2>
+                <p>Claude Code가 실제로 어떻게 작동하는지 구체적인 예를 들어 설명합니다.</p>
+
+                <h3>예시 1: 버그 수정</h3>
+                <div class="example-box">
+                    <div class="example-title">💬 당신의 요청</div>
+                    <div class="code-block">사용자가 로그인할 때 "Cannot read property 'id' of undefined" 에러가 발생해.
+스택 트레이스를 보니 src/api/auth.js:82에서 발생하는데,
+비밀번호가 맞을 때도 틀릴 때도 같은 에러가 나.
+데이터베이스에서 사용자를 못 찾으면 null을 반환하는데,
+그 경우를 처리하지 않는 것 같아.
+적절한 에러 메시지를 반환하도록 수정해줄 수 있어?</div>
+                </div>
+
+                <div class="example-box">
+                    <div class="example-title">🤖 Claude Code의 작업 과정</div>
+                    <div class="code-block">1. src/api/auth.js 파일 읽음
+2. 82번 라인 주변 코드 분석
+3. getUserData 함수 확인
+4. 에러 원인 파악: null 체크 누락
+5. 수정된 코드 제시
+6. 테스트 코드 작성
+7. 테스트 실행
+8. 모든 테스트 통과 확인
+9. 변경사항 완료</div>
+                </div>
+
+                <h3>예시 2: 새 기능 구현</h3>
+                <div class="example-box">
+                    <div class="example-title">💬 당신의 요청</div>
+                    <div class="code-block">사용자 프로필에서 프로필 사진 업로드 기능을 추가해줄래?
+
+요구사항:
+- JPG, PNG만 허용 (5MB 이하)
+- 업로드 후 600x600으로 리사이징
+- 기존 사진이 있으면 삭제 후 새로 저장
+- 업로드 진행상황 표시
+- 오류 시 사용자 친화적 메시지
+
+먼저 테스트를 작성한 후 구현해줄래?</div>
+                </div>
+
+                <div class="example-box">
+                    <div class="example-title">🤖 Claude Code의 작업 과정</div>
+                    <div class="code-block">1. 요구사항 분석 및 계획 수립
+2. 기존 파일 구조 분석
+3. 테스트 코드 작성 (Jest)
+4. 테스트 실행 (모두 실패 확인)
+5. API 엔드포인트 구현
+6. 파일 검증 로직 추가
+7. 이미지 리사이징 라이브러리 설치
+8. 프론트엔드 폼 컴포넌트 수정
+9. 에러 처리 구현
+10. 모든 테스트 실행
+11. 통합 테스트 추가
+12. 테스트 모두 통과 후 완료</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🎯 Claude Code를 사용해야 하는 경우</h2>
+                <div class="list-content">
+                    <ul>
+                        <li><strong>여러 파일에 걸친 변경:</strong> 데이터 모델 리팩토링, 라이브러리 업그레이드 등</li>
+                        <li><strong>복잡한 버그 수정:</strong> 여러 서비스에 걸친 오류 추적</li>
+                        <li><strong>레거시 코드 현대화:</strong> 오래된 프로젝트를 새로운 기술 스택으로 이관</li>
+                        <li><strong>성능 최적화:</strong> N+1 쿼리, 메모리 누수 등 성능 문제 해결</li>
+                        <li><strong>보안 감사:</strong> 전체 코드베이스의 보안 취약점 분석</li>
+                        <li><strong>테스트 커버리지:</strong> 테스트되지 않은 코드에 테스트 추가</li>
+                        <li><strong>새 기능 구현:</strong> 요구사항이 명확한 새 기능 전체 구현</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>⚠️ Claude Code의 한계</h2>
+                <p>Claude Code는 강력하지만, 완벽하지는 않습니다. 다음과 같은 한계가 있습니다:</p>
+                <div class="list-content">
+                    <ul>
+                        <li><strong>설계 결정:</strong> 아키텍처 결정은 여전히 인간의 판단이 필요합니다</li>
+                        <li><strong>복잡한 알고리즘:</strong> 매우 복잡한 알고리즘은 수동 검토가 필요할 수 있습니다</li>
+                        <li><strong>비즈니스 로직:</strong> 복잡한 비즈니스 규칙은 명확하게 설명해야 합니다</li>
+                        <li><strong>리소스 제약:</strong> 매우 큰 코드베이스는 토큰 제한이 있을 수 있습니다</li>
+                        <li><strong>완벽한 자동화는 아닙니다:</strong> 중요한 변경 전에 항상 검토가 필요합니다</li>
+                    </ul>
+                </div>
+
+                <div class="tip-box">
+                    <strong>💡 핵심 통찰</strong>
+                    Claude Code는 "당신의 기술 파트너"입니다. 코드를 작성해주는 도구가 아니라, 당신과 함께 생각하고 실행을 자동화해주는 파트너입니다.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>📈 성과 사례</h2>
+                <p>실제 기업들이 Claude Code를 사용해서 얻은 성과입니다.</p>
+
+                <div class="example-box">
+                    <div class="example-title">🏢 Rakuten</div>
+                    <div class="code-block">• 79% 더 빠른 기능 배포 (24일 → 5일)
+• 7시간 지속 자율 작업으로 99.9% 정확도 구현
+• 5배 병렬 작업 가능
+• 복잡한 벡터 연산 알고리즘 완벽 구현</div>
+                </div>
+
+                <div class="example-box">
+                    <div class="example-title">💰 Ramp</div>
+                    <div class="code-block">• 30일간 100만 줄 이상의 AI 제안 코드
+• 80% 인시던트 분류 시간 단축
+• 50% 주간 활성 사용률</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🎓 다음 단계</h2>
+                <p>이제 Claude Code가 무엇인지 이해했습니다. 다음은 설치와 첫 실행입니다:</p>
+                <div class="tip-box">
+                    <strong>👉 다음 섹션 "설치 및 시작"으로 진행하세요</strong>
+                    5분 안에 Claude Code를 설치하고 첫 프로젝트를 실행할 수 있습니다.
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="nav-buttons">
+                <a href="index.html" class="nav-button prev">← 목차로 돌아가기</a>
+                <a href="section-02.html" class="nav-button next">다음: 설치 및 시작 →</a>
+            </div>
+            <p style="color: #999; font-size: 0.9em;">
+                이 가이드는 Anthropic Claude Code 공식 문서를 기반으로 작성되었습니다.<br>
+                최신 정보는 <a href="https://code.claude.com" style="color: #667eea;">code.claude.com</a>을 참고하세요.
+            </p>
+        </div>
+    </div>
+
+    <div class="back-to-top" id="backToTop">↑</div>
+
+    <script>
+        const backToTop = document.getElementById('backToTop');
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 300) {
+                backToTop.classList.add('show');
+            } else {
+                backToTop.classList.remove('show');
+            }
+        });
+        backToTop.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>

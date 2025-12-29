@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hooks 활용 - Claude Code 가이드</title>
+    <link rel="stylesheet" href="common-styles.css">
+    <style>
+        /* Section-specific styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--apple-gradient-hero);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--apple-shadow-lg);
+            overflow: hidden;
+        }
+
+        .header p {
+            opacity: 0.95;
+            font-size: 1.05em;
+        }
+
+        .section h2 {
+            color: var(--apple-blue);
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--apple-blue);
+        }
+
+        .section h3 {
+            color: var(--apple-dark);
+        }
+
+        .description {
+            background: rgba(0, 122, 255, 0.05);
+            padding: var(--space-md);
+            border-left: 4px solid var(--apple-blue);
+            margin-bottom: var(--space-md);
+            border-radius: var(--radius-sm);
+            line-height: 1.7;
+        }
+
+        .comparison-table th {
+            background: var(--apple-gradient-primary);
+        }
+
+        .list-content {
+            margin: var(--space-md) 0;
+            line-height: 2;
+        }
+
+        .list-content ul, .list-content ol {
+            margin-left: 20px;
+        }
+
+        .list-content li {
+            margin-bottom: 8px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-md);
+        }
+
+        .nav-button {
+            flex: 1;
+            padding: 12px 20px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: 600;
+            text-align: center;
+            transition: all var(--transition-normal);
+        }
+
+        .nav-button.prev {
+            background: var(--apple-gray);
+            color: var(--apple-text);
+        }
+
+        .nav-button.prev:hover {
+            background: #E8E8ED;
+            opacity: 1;
+        }
+
+        .nav-button.next {
+            background: var(--apple-blue);
+            color: white;
+        }
+
+        .nav-button.next:hover {
+            background: #0051D5;
+            transform: translateX(3px);
+            opacity: 1;
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--apple-blue);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: all var(--transition-normal);
+            z-index: 999;
+            font-size: 1.5em;
+            box-shadow: var(--apple-shadow-md);
+        }
+
+        .back-to-top.show {
+            opacity: 1;
+        }
+
+        .back-to-top:hover {
+            background: #0051D5;
+            transform: translateY(-5px);
+            box-shadow: var(--apple-shadow-lg);
+        }
+
+        @media (max-width: 768px) {
+            .nav-buttons {
+                flex-direction: column;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                border-radius: 0;
+            }
+            .back-to-top {
+                display: none;
+            }
+            .nav-buttons {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>5️⃣ Hooks 활용</h1>
+            <p>Claude Code의 자동화를 한 단계 더 높이기</p>
+        </div>
+
+        <div class="breadcrumb">
+            <a href="index.html">📍 홈</a> > <strong>Hooks 활용</strong>
+        </div>
+
+        <div class="content">
+            <div class="section">
+                <div class="description">
+                    Hooks는 Claude Code의 작업 과정 중 특정 지점에서 자동으로 실행되는 스크립트입니다. 이를 활용하면 개발 워크플로우를 완전히 자동화할 수 있습니다.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🎣 8가지 Hook 유형</h2>
+
+                <h3>1. PreToolUse (도구 사용 전)</h3>
+                <p>Claude Code가 파일 수정이나 명령 실행 전에 실행됩니다.</p>
+                <div class="code-block"><code>"hooks": {
+  "preToolUse": {
+    "enabled": true,
+    "script": "npm run lint"
+  }
+}</code></div>
+                <p>사용 사례: 변경 전 현재 상태 백업, 필수 파일 확인</p>
+
+                <h3>2. PermissionRequest (권한 요청)</h3>
+                <p>위험한 작업(파일 삭제, 데이터베이스 수정 등)을 수행하기 전에 사용자 확인을 요청합니다.</p>
+                <div class="code-block"><code>"hooks": {
+  "permissionRequest": {
+    "dangerousOperations": ["delete", "drop_database"],
+    "requireApproval": true
+  }
+}</code></div>
+
+                <h3>3. PostToolUse (도구 사용 후)</h3>
+                <p>파일이 수정되거나 명령이 실행된 후에 자동으로 실행됩니다.</p>
+                <div class="code-block"><code>"hooks": {
+  "postToolUse": {
+    "enabled": true,
+    "script": "npm run test"
+  }
+}</code></div>
+                <p>사용 사례: 자동 테스트, 변경사항 검증, 포매팅</p>
+
+                <h3>4. OnError (에러 발생)</h3>
+                <p>Claude Code의 작업 중 에러가 발생했을 때 실행됩니다.</p>
+                <div class="code-block"><code>"hooks": {
+  "onError": {
+    "script": "npm run rollback",
+    "notify": true
+  }
+}</code></div>
+
+                <h3>5. PreCommit (커밋 전)</h3>
+                <p>Git 커밋 전에 실행되어 코드 품질을 확인합니다.</p>
+                <div class="code-block"><code>"hooks": {
+  "preCommit": {
+    "script": "npm run lint && npm run test"
+  }
+}</code></div>
+
+                <h3>6. OnCompletion (작업 완료)</h3>
+                <p>Claude Code의 작업이 완료되었을 때 실행됩니다.</p>
+                <div class="code-block"><code>"hooks": {
+  "onCompletion": {
+    "script": "npm run build"
+  }
+}</code></div>
+
+                <h3>7. OnContextChange (컨텍스트 변경)</h3>
+                <p>새 프로젝트 또는 CLAUDE.md가 로드될 때 실행됩니다.</p>
+                <div class="code-block"><code>"hooks": {
+  "onContextChange": {
+    "script": "npm run setup-env"
+  }
+}</code></div>
+
+                <h3>8. OnFileModified (파일 수정)</h3>
+                <p>특정 파일이 수정될 때마다 실행됩니다.</p>
+                <div class="code-block"><code>"hooks": {
+  "onFileModified": {
+    "pattern": "*.jsx",
+    "script": "npm run format"
+  }
+}</code></div>
+            </div>
+
+            <div class="section">
+                <h2>⚙️ Hook 설정 위치</h2>
+
+                <h3>설정 파일 구조</h3>
+                <div class="code-block"><code>.claude/
+├── settings.json      # 기본 설정
+├── hooks.json         # Hook 설정
+└── history/           # 대화 기록</code></div>
+
+                <h3>hooks.json 파일 생성</h3>
+                <p>프로젝트 루트의 .claude/hooks.json에 Hook 설정을 추가합니다:</p>
+                <div class="code-block"><code>{
+  "hooks": {
+    "postToolUse": {
+      "enabled": true,
+      "script": "npm run lint && npm run test"
+    },
+    "onFileModified": {
+      "enabled": true,
+      "pattern": ["*.js", "*.jsx"],
+      "script": "npm run format"
+    }
+  }
+}</code></div>
+            </div>
+
+            <div class="section">
+                <h2>💼 실전 Hooks 예시</h2>
+
+                <h3>시나리오 1: 코드 수정 시 자동으로 테스트 실행</h3>
+
+                <div class="description">
+                    <strong>문제:</strong> Claude Code가 코드를 수정할 때마다 테스트가 통과하는지 수동으로 확인해야 함
+                    <br><strong>해결:</strong> Tool Call Hook으로 Edit 도구 사용 시 자동으로 테스트 실행
+                </div>
+
+                <h4>Claude Code 설정 파일 (config.json)</h4>
+                <div class="code-block"><code>{
+  "hooks": {
+    "tool_call": {
+      "Edit": "npm test -- --related {file_path} --passWithNoTests"
+    }
+  }
+}</code></div>
+
+                <h4>작동 방식</h4>
+                <ol>
+                    <li>Claude Code가 <code>src/utils/math.ts</code> 수정</li>
+                    <li>Edit 도구 호출 감지</li>
+                    <li>자동으로 <code>npm test -- --related src/utils/math.ts</code> 실행</li>
+                    <li>테스트 통과 여부를 Claude에게 피드백</li>
+                    <li>실패 시 Claude가 자동으로 수정</li>
+                </ol>
+
+                <div class="tip-box">
+                    <strong>💡 생산성 향상</strong>
+                    이 Hook 하나로 "코드 수정 → 테스트 실행 → 결과 확인 → 피드백"
+                    사이클이 완전 자동화됩니다.
+                </div>
+
+                <h3>시나리오 2: 작업 시작 전 자동 Lint 검사</h3>
+
+                <div class="description">
+                    <strong>문제:</strong> Claude가 이미 린트 오류가 있는 코드베이스에서 작업하면 혼란스러워함
+                    <br><strong>해결:</strong> 모든 요청 전에 자동으로 lint 실행 및 결과 제공
+                </div>
+
+                <h4>설정</h4>
+                <div class="code-block"><code>{
+  "hooks": {
+    "user_prompt_submit": "npm run lint -- --format json > lint-results.json && cat lint-results.json"
+  }
+}</code></div>
+
+                <h4>실행 예시</h4>
+                <div class="code-block"><code>User: "로그인 페이지에 로딩 스피너 추가해줘"
+
+[Hook 자동 실행: npm run lint]
+
+Lint Results:
+  src/components/LoginForm.tsx
+    12:5  error  'useState' is not defined  no-undef
+    24:10 warning  Missing return type  @typescript-eslint/explicit-module-boundary-types
+
+Claude: "먼저 기존 lint 오류를 수정하겠습니다.
+         1. useState import 추가
+         2. 반환 타입 명시
+         그 다음 로딩 스피너를 추가하겠습니다."
+
+[Claude가 lint 오류까지 함께 수정]</code></div>
+
+                <div class="tip-box">
+                    <strong>⚠️ 주의사항</strong>
+                    Lint가 너무 느리면 모든 요청이 지연됩니다.
+                    빠른 프로젝트에만 사용하거나, 특정 폴더만 검사하도록 설정하세요.
+                </div>
+
+                <h3>시나리오 3: 커밋 메시지 자동 개선 및 규칙 준수</h3>
+
+                <div class="description">
+                    <strong>문제:</strong> 팀의 커밋 메시지 컨벤션이 있지만 Claude가 모름
+                    <br><strong>해결:</strong> Git 명령어 실행 전에 규칙을 주입
+                </div>
+
+                <h4>설정</h4>
+                <div class="code-block"><code>{
+  "hooks": {
+    "tool_call": {
+      "Bash": {
+        "when": "command includes 'git commit'",
+        "run": "cat .github/commit-conventions.md"
+      }
+    }
+  }
+}</code></div>
+
+                <h4>commit-conventions.md</h4>
+                <div class="code-block"><code># Commit Message Conventions
+
+Format: `&lt;type&gt;(&lt;scope&gt;): &lt;subject&gt;`
+
+Types:
+- feat: 새 기능
+- fix: 버그 수정
+- docs: 문서만 변경
+- style: 코드 의미 영향 없는 변경 (포매팅)
+- refactor: 리팩토링
+- test: 테스트 추가/수정
+- chore: 빌드 프로세스나 도구 변경
+
+Examples:
+✅ feat(auth): add Google OAuth login
+✅ fix(api): handle null user in /profile endpoint
+❌ update stuff
+❌ fixed bug</code></div>
+
+                <h4>작동 예시</h4>
+                <div class="code-block"><code>Claude: "변경사항을 커밋하겠습니다"
+[Hook이 commit-conventions.md 주입]
+
+Claude가 작성한 커밋 메시지:
+"feat(dashboard): add real-time revenue chart with WebSocket updates
+
+- Implemented Chart.js integration
+- Added WebSocket connection handler
+- Updated dashboard layout for new chart widget"
+
+✅ 컨벤션 완벽 준수!</code></div>
+            </div>
+
+            <div class="section">
+                <h2>🔧 추가 Hook 예시</h2>
+
+                <h3>예시 1: 자동 포매팅</h3>
+                <div class="example-box">
+                    <div class="example-title">📋 설정</div>
+                    <div class="code-block"><code>{
+  "hooks": {
+    "onFileModified": {
+      "pattern": ["*.js", "*.jsx", "*.ts", "*.tsx"],
+      "script": "npx prettier --write {file}"
+    }
+  }
+}</code></div>
+                </div>
+                <p>Claude Code가 파일을 수정할 때마다 자동으로 Prettier 포매팅을 적용합니다.</p>
+
+                <h3>예시 2: 자동 승인 (신중하게 사용)</h3>
+                <div class="example-box">
+                    <div class="example-title">📋 설정</div>
+                    <div class="code-block"><code>{
+  "hooks": {
+    "preToolUse": {
+      "autoApprove": {
+        "fileTypes": [".md", ".txt"],
+        "maxSize": 1000
+      }
+    }
+  }
+}</code></div>
+                </div>
+                <p>작은 파일(마크다운, 텍스트)의 수정은 자동 승인하고, 큰 코드 변경은 확인을 요청합니다.</p>
+
+                <h3>예시 3: 자동 컨텍스트 로드</h3>
+                <div class="example-box">
+                    <div class="example-title">📋 설정</div>
+                    <div class="code-block"><code>{
+  "hooks": {
+    "onContextChange": {
+      "script": "npm run setup-env && npm install"
+    }
+  }
+}</code></div>
+                </div>
+                <p>새 프로젝트에 들어올 때 환경 설정과 의존성 설치를 자동으로 수행합니다.</p>
+
+                <h3>예시 4: 에러 복구</h3>
+                <div class="example-box">
+                    <div class="example-title">📋 설정</div>
+                    <div class="code-block"><code>{
+  "hooks": {
+    "onError": {
+      "script": "git checkout .",
+      "notify": true,
+      "message": "에러 발생! 변경사항을 되돌렸습니다."
+    }
+  }
+}</code></div>
+                </div>
+                <p>문제가 발생하면 자동으로 Git 변경사항을 되돌리고 사용자에게 알립니다.</p>
+            </div>
+
+            <div class="section">
+                <h2>💡 Hook 사용 팁</h2>
+
+                <h3>1. 단순하게 유지</h3>
+                <div class="example-box">
+                    <div class="example-title">❌ 나쁜 예시 (복잡함)</div>
+                    <div class="code-block"><code>"postToolUse": {
+  "script": "npm run test && npm run lint && npm run build && npm run deploy && npm run notify"
+}</code></div>
+                </div>
+
+                <div class="example-box">
+                    <div class="example-title">✅ 좋은 예시 (단순함)</div>
+                    <div class="code-block"><code>"postToolUse": {
+  "script": "npm run test"
+}</code></div>
+                </div>
+
+                <h3>2. 타임아웃 설정</h3>
+                <p>시간이 오래 걸리는 Hook에는 타임아웃을 설정하세요:</p>
+                <div class="code-block"><code>"hooks": {
+  "postToolUse": {
+    "script": "npm test",
+    "timeout": 300000  // 5분
+  }
+}</code></div>
+
+                <h3>3. 조건부 실행</h3>
+                <p>특정 상황에서만 Hook을 실행하세요:</p>
+                <div class="code-block"><code>"hooks": {
+  "onFileModified": {
+    "pattern": "*.js",
+    "script": "npm run lint",
+    "only": ["src/**/*.js"]  // src 폴더만
+  }
+}</code></div>
+
+                <h3>4. 병렬 실행</h3>
+                <p>여러 Hook을 동시에 실행할 수 있습니다:</p>
+                <div class="code-block"><code>"hooks": {
+  "parallel": true,
+  "postToolUse": [
+    { "script": "npm run lint" },
+    { "script": "npm run test" }
+  ]
+}</code></div>
+            </div>
+
+            <div class="section">
+                <h2>⚠️ Hook 주의사항</h2>
+
+                <h3>성능 영향</h3>
+                <p>모든 Hook이 실행되려면 시간이 걸립니다. 필요한 것만 활성화하세요.</p>
+
+                <h3>무한 루프 방지</h3>
+                <div class="example-box">
+                    <div class="example-title">❌ 위험함 (무한 루프)</div>
+                    <div class="code-block"><code>"postToolUse": {
+  "script": "npm run format"  // 포매팅이 파일을 수정
+}
+"onFileModified": {
+  "script": "npm run format"  // 다시 수정되어 무한 루프
+}</code></div>
+                </div>
+
+                <h3>테스트 실패 처리</h3>
+                <p>Hook이 실패하면 작업을 계속할지 중단할지 결정해야 합니다:</p>
+                <div class="code-block"><code>"hooks": {
+  "postToolUse": {
+    "script": "npm test",
+    "continueOnError": false  // 테스트 실패 시 작업 중단
+  }
+}</code></div>
+            </div>
+
+            <div class="section">
+                <h2>🎓 다음 단계</h2>
+                <p>Hook을 마스터했습니다. 다음은 재사용 가능한 Skills를 만들어봅시다:</p>
+                <div class="tip-box">
+                    <strong>👉 다음 섹션 "Skills 구축"으로 진행하세요</strong>
+                    팀 전체가 사용할 수 있는 재사용 가능한 Skills를 만드는 방법을 배울 수 있습니다.
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="nav-buttons">
+                <a href="section-04.html" class="nav-button prev">← 이전: CLAUDE.md 설정</a>
+                <a href="section-06.html" class="nav-button next">다음: Skills 구축 →</a>
+            </div>
+            <p style="color: #999; font-size: 0.9em;">
+                이 가이드는 Anthropic Claude Code 공식 문서를 기반으로 작성되었습니다.<br>
+                최신 정보는 <a href="https://code.claude.com" style="color: #667eea;">code.claude.com</a>을 참고하세요.
+            </p>
+        </div>
+    </div>
+
+    <div class="back-to-top" id="backToTop">↑</div>
+
+    <script>
+        const backToTop = document.getElementById('backToTop');
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 300) {
+                backToTop.classList.add('show');
+            } else {
+                backToTop.classList.remove('show');
+            }
+        });
+        backToTop.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>

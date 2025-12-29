@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>조직 전체 도입 - Claude Code 가이드</title>
+    <link rel="stylesheet" href="common-styles.css">
+    <style>
+        /* Section-specific styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--apple-gradient-hero);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--apple-shadow-lg);
+            overflow: hidden;
+        }
+
+        .header p {
+            opacity: 0.95;
+            font-size: 1.05em;
+        }
+
+        .section h2 {
+            color: var(--apple-blue);
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--apple-blue);
+        }
+
+        .section h3 {
+            color: var(--apple-dark);
+        }
+
+        .description {
+            background: rgba(0, 122, 255, 0.05);
+            padding: var(--space-md);
+            border-left: 4px solid var(--apple-blue);
+            margin-bottom: var(--space-md);
+            border-radius: var(--radius-sm);
+            line-height: 1.7;
+        }
+
+        .comparison-table th {
+            background: var(--apple-gradient-primary);
+        }
+
+        .list-content {
+            margin: var(--space-md) 0;
+            line-height: 2;
+        }
+
+        .list-content ul, .list-content ol {
+            margin-left: 20px;
+        }
+
+        .list-content li {
+            margin-bottom: 8px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-md);
+        }
+
+        .nav-button {
+            flex: 1;
+            padding: 12px 20px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: 600;
+            text-align: center;
+            transition: all var(--transition-normal);
+        }
+
+        .nav-button.prev {
+            background: var(--apple-gray);
+            color: var(--apple-text);
+        }
+
+        .nav-button.prev:hover {
+            background: #E8E8ED;
+            opacity: 1;
+        }
+
+        .nav-button.next {
+            background: var(--apple-blue);
+            color: white;
+        }
+
+        .nav-button.next:hover {
+            background: #0051D5;
+            transform: translateX(3px);
+            opacity: 1;
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--apple-blue);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: all var(--transition-normal);
+            z-index: 999;
+            font-size: 1.5em;
+            box-shadow: var(--apple-shadow-md);
+        }
+
+        .back-to-top.show {
+            opacity: 1;
+        }
+
+        .back-to-top:hover {
+            background: #0051D5;
+            transform: translateY(-5px);
+            box-shadow: var(--apple-shadow-lg);
+        }
+
+        @media (max-width: 768px) {
+            .nav-buttons {
+                flex-direction: column;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                border-radius: 0;
+            }
+            .back-to-top {
+                display: none;
+            }
+            .nav-buttons {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>8️⃣ 조직 전체 도입</h1>
+            <p>팀 전체에서 Claude Code를 성공적으로 도입하기</p>
+        </div>
+
+        <div class="breadcrumb">
+            <a href="index.html">📍 홈</a> > <strong>조직 전체 도입</strong>
+        </div>
+
+        <div class="content">
+            <div class="section">
+                <div class="description">
+                    Claude Code를 팀 전체와 조직 전체에서 사용하려면 신중한 계획과 단계적 도입이 필요합니다. 이 섹션에서는 입증된 도입 전략을 공유합니다.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>📈 단계별 도입 전략</h2>
+
+                <h3>1단계: 파일럿 프로그램 (2주)</h3>
+                <p>소규모 그룹(3-5명)으로 시작합니다.</p>
+                <div class="list-content">
+                    <ul>
+                        <li><strong>목표:</strong> 기본 워크플로우 검증, 문제점 파악</li>
+                        <li><strong>참여자:</strong> 기술적으로 자신감 있는 개발자</li>
+                        <li><strong>프로젝트:</strong> 기존 프로젝트 1-2개에만 도입</li>
+                        <li><strong>활동:</strong> 주 1회 팀 미팅, 피드백 수집</li>
+                    </ul>
+                </div>
+
+                <h3>2단계: 핵심팀 도입 (1개월)</h3>
+                <p>파일럿 성공 후 핵심팀(10-15명)을 대상으로 확대합니다.</p>
+                <div class="list-content">
+                    <ul>
+                        <li><strong>교육:</strong> 공식 교육 세션 2-3회 제공</li>
+                        <li><strong>멘토링:</strong> 파일럿 참여자들이 멘토로 역할</li>
+                        <li><strong>표준화:</strong> 팀별 CLAUDE.md 작성</li>
+                        <li><strong>모니터링:</strong> 채택률과 만족도 추적</li>
+                    </ul>
+                </div>
+
+                <h3>3단계: 조직 확대 (3개월)</h3>
+                <p>전체 개발팀으로 확대합니다.</p>
+                <div class="list-content">
+                    <ul>
+                        <li><strong>배포:</strong> 모든 개발팀에 라이선스 배포</li>
+                        <li><strong>문서화:</strong> 조직의 가이드 문서 작성</li>
+                        <li><strong>커뮤니티:</strong> Claude Code 사용자 커뮤니티 형성</li>
+                        <li><strong>지원:</strong> 헬프데스크 및 FAQ 운영</li>
+                    </ul>
+                </div>
+
+                <h3>4단계: 최적화 (지속적)</h3>
+                <p>조직 전체가 사용하는 상태에서 계속 개선합니다.</p>
+                <div class="list-content">
+                    <ul>
+                        <li><strong>평가:</strong> 분기별 ROI 측정</li>
+                        <li><strong>개선:</strong> 발견된 문제점 해결</li>
+                        <li><strong>발전:</strong> 고급 기능(Skills, Hooks) 도입</li>
+                        <li><strong>문화:</strong> Claude Code 활용 문화 정착</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🏢 회사 규모별 도입 전략</h2>
+
+                <h3>소규모 스타트업 (10명 이하)</h3>
+
+                <h4>1주차: Pilot</h4>
+                <ul>
+                    <li><strong>Day 1:</strong> CTO/Tech Lead가 개인 프로젝트에서 시도</li>
+                    <li><strong>Day 2-3:</strong> 팀 회의에서 데모</li>
+                    <li><strong>Day 4-5:</strong> 2-3명이 실제 업무에 사용</li>
+                    <li><strong>체크포인트:</strong> 생산성 20% 이상 향상 시 전체 도입</li>
+                </ul>
+
+                <h4>2주차: 전체 도입</h4>
+                <ul>
+                    <li>모든 개발자에게 계정 제공</li>
+                    <li>팀 CLAUDE.md 작성 (2시간)</li>
+                    <li>첫 번째 공유 Skill 만들기</li>
+                </ul>
+
+                <h4>1개월차: 최적화</h4>
+                <ul>
+                    <li>Hooks 설정 (자동 테스트, lint)</li>
+                    <li>팀 Skill library 구축</li>
+                    <li>Best practices 문서화</li>
+                </ul>
+
+                <div class="tip-box">
+                    <strong>💰 투자 대비 효과</strong>
+                    <ul>
+                        <li>비용: $20/월 × 10명 = $200/월</li>
+                        <li>시간 절약: 10시간/월 × 10명 = 100시간/월</li>
+                        <li>시간당 급여 $50 가정: $5,000/월 절약</li>
+                        <li><strong>ROI: 2,500%</strong></li>
+                    </ul>
+                </div>
+
+                <h3>중견 기업 (50-200명)</h3>
+
+                <h4>1개월차: Pilot Program</h4>
+                <ul>
+                    <li><strong>Week 1:</strong> 5명의 early adopters 선정</li>
+                    <li><strong>Week 2-3:</strong> 실제 프로젝트에서 사용</li>
+                    <li><strong>Week 4:</strong> 결과 측정 및 리포트</li>
+                </ul>
+
+                <div class="example-box">
+                    <div class="example-title">📊 측정 지표</div>
+                    <ul>
+                        <li>PR 생성 속도 (Before/After)</li>
+                        <li>코드 리뷰 시간 (Before/After)</li>
+                        <li>버그 수정 시간 (Before/After)</li>
+                        <li>개발자 만족도 설문</li>
+                    </ul>
+                </div>
+
+                <h4>2-3개월차: 단계적 확대</h4>
+                <ul>
+                    <li>한 팀씩 순차 도입 (주당 1팀)</li>
+                    <li>각 팀별 CLAUDE.md 작성 지원</li>
+                    <li>Skills 중앙 저장소 구축</li>
+                </ul>
+
+                <h4>4-6개월차: 조직 표준화</h4>
+                <ul>
+                    <li>회사 공식 Skill library 구축</li>
+                    <li>Best practices 가이드 작성</li>
+                    <li>정기적인 sharing session</li>
+                </ul>
+
+                <h3>대기업 (500명 이상)</h3>
+
+                <h4>Q1: 파일럿 및 평가</h4>
+                <ul>
+                    <li>3개 팀 선정 (각 다른 도메인)</li>
+                    <li>보안 감사 및 승인</li>
+                    <li>ROI 정량화</li>
+                </ul>
+
+                <h4>Q2: 부서별 확대</h4>
+                <ul>
+                    <li>성공적인 팀의 사례 공유</li>
+                    <li>내부 Skills 마켓플레이스 구축</li>
+                    <li>중앙 DevOps 팀이 Hooks 템플릿 제공</li>
+                </ul>
+
+                <h4>Q3-Q4: 전사 표준</h4>
+                <ul>
+                    <li>신입 온보딩에 Claude Code 포함</li>
+                    <li>회사 코딩 스탠다드를 Skill로 코드화</li>
+                    <li>지속적인 개선 및 업데이트</li>
+                </ul>
+
+                <div class="tip-box" style="background: #fff3cd; border-left-color: #856404; color: #856404;">
+                    <strong>🏢 엔터프라이즈 고려사항</strong>
+                    <ul>
+                        <li><strong>보안:</strong> Self-hosted 옵션, SOC 2 인증 확인</li>
+                        <li><strong>거버넌스:</strong> Skills 승인 프로세스</li>
+                        <li><strong>규정 준수:</strong> 코드 감사 로그</li>
+                        <li><strong>통합:</strong> 기존 CI/CD, Jira, Slack 연동</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🎯 파일럿 프로그램 상세 가이드</h2>
+
+                <h3>준비 체크리스트</h3>
+                <div class="list-content">
+                    <ul>
+                        <li>[ ] Claude Code 라이선스 획득</li>
+                        <li>[ ] API 키 설정</li>
+                        <li>[ ] 참여자 선정</li>
+                        <li>[ ] 교육 일정 계획</li>
+                        <li>[ ] 피드백 수집 방법 결정</li>
+                        <li>[ ] 성공 지표 정의</li>
+                    </ul>
+                </div>
+
+                <h3>첫 주 일정</h3>
+                <div class="code-block"><code>월요일: 도구 소개 및 설치
+화요일-목요일: 개인 실습 (각자 간단한 작업 수행)
+금요일: 그룹 피드백 미팅</code></div>
+
+                <h3>성공 지표</h3>
+                <div class="list-content">
+                    <ul>
+                        <li><strong>채택률:</strong> 참여자의 80% 이상이 주 2회 이상 사용</li>
+                        <li><strong>만족도:</strong> 만족도 점수 3.5/5 이상</li>
+                        <li><strong>생산성:</strong> 코드 작성 시간 30% 단축</li>
+                        <li><strong>품질:</strong> 코드 리뷰 의견 20% 감소</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🏢 공유 CLAUDE.md 설정</h2>
+
+                <h3>조직 차원의 기본 CLAUDE.md</h3>
+                <p>모든 팀이 공유할 기본 규칙을 정의합니다:</p>
+                <div class="code-block"><code># 조직 CLAUDE.md
+
+## 공통 규칙
+- 모든 코드는 ESLint 통과 필수
+- 커밋 메시지는 Conventional Commits 따름
+- 기본 라이선스: MIT
+
+## 표준 기술 스택
+- 언어: JavaScript, Python, Go
+- 테스트: Jest, pytest, go test
+- CI/CD: GitHub Actions
+
+## 보안 정책
+- 민감한 정보(비밀번호, API 키)는 .env에만 저장
+- 모든 외부 입력은 검증 필수
+- SQL 쿼리는 반드시 매개변수화</code></div>
+
+                <h3>팀별 커스터마이징</h3>
+                <p>각 팀은 조직 기본을 상속받으면서 팀 특화 규칙을 추가합니다:</p>
+                <div class="code-block"><code># 프론트엔드팀 CLAUDE.md
+
+# 조직 CLAUDE.md 상속
+@include ../CLAUDE.md
+
+## 프론트엔드 특화 규칙
+- React 18+ 사용
+- Tailwind CSS로 스타일링
+- 모든 컴포넌트는 스토리북 포함</code></div>
+            </div>
+
+            <div class="section">
+                <h2>🛠️ 조직 차원의 공유 Skills</h2>
+
+                <h3>필수 Skills</h3>
+                <p>모든 팀이 사용할 기본 Skills를 만듭니다:</p>
+                <div class="list-content">
+                    <ul>
+                        <li><strong>rest-api:</strong> RESTful API 생성</li>
+                        <li><strong>db-schema:</strong> 데이터베이스 스키마 설계</li>
+                        <li><strong>test-gen:</strong> 테스트 코드 자동 생성</li>
+                        <li><strong>security-scan:</strong> 보안 취약점 스캔</li>
+                        <li><strong>perf-optimize:</strong> 성능 최적화</li>
+                    </ul>
+                </div>
+
+                <h3>Skills 저장소 구조</h3>
+                <div class="code-block"><code>organization-skills/
+├── README.md
+├── rest-api/
+│   └── SKILL.md
+├── db-schema/
+│   └── SKILL.md
+├── test-gen/
+│   └── SKILL.md
+└── security-scan/
+    └── SKILL.md</code></div>
+
+                <h3>Skills 가버넌스</h3>
+                <div class="list-content">
+                    <ul>
+                        <li><strong>생성:</strong> 3명 이상의 팀장 승인 필요</li>
+                        <li><strong>수정:</strong> 제안자 팀장과 기술리더 검토</li>
+                        <li><strong>삭제:</strong> 사용 팀에 통보 후 3개월 유예</li>
+                        <li><strong>문서:</strong> 영어로 작성 필수</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>📊 성과 측정</h2>
+
+                <h3>측정 지표</h3>
+                <table class="comparison-table">
+                    <tr>
+                        <th>지표</th>
+                        <th>목표</th>
+                        <th>측정 주기</th>
+                    </tr>
+                    <tr>
+                        <td>개발 속도</td>
+                        <td>30% 향상</td>
+                        <td>월간</td>
+                    </tr>
+                    <tr>
+                        <td>버그 수</td>
+                        <td>20% 감소</td>
+                        <td>월간</td>
+                    </tr>
+                    <tr>
+                        <td>테스트 커버리지</td>
+                        <td>80% 이상</td>
+                        <td>월간</td>
+                    </tr>
+                    <tr>
+                        <td>배포 빈도</td>
+                        <td>2배 증가</td>
+                        <td>분기별</td>
+                    </tr>
+                    <tr>
+                        <td>개발자 만족도</td>
+                        <td>4/5 이상</td>
+                        <td>분기별</td>
+                    </tr>
+                </table>
+
+                <h3>데이터 수집 방법</h3>
+                <div class="code-block"><code># 자동 수집 데이터
+- Git 커밋 통계
+- 테스트 커버리지 리포트
+- 배포 로그
+- 에러 로그
+
+# 수동 수집 데이터
+- 만족도 설문 (분기별)
+- 성능 인터뷰
+- 팀장 피드백</code></div>
+            </div>
+
+            <div class="section">
+                <h2>⚠️ 흔한 도입 실패 요인</h2>
+
+                <h3>❌ 실패 사례</h3>
+                <div class="list-content">
+                    <ul>
+                        <li><strong>너무 빨리 확대:</strong> 파일럿 없이 전사 도입</li>
+                        <li><strong>불충분한 교육:</strong> 단 한 번의 교육만 제공</li>
+                        <li><strong>저항 무시:</strong> 거부 의견을 고려하지 않음</li>
+                        <li><strong>도구만 강조:</strong> 프로세스 개선 없음</li>
+                        <li><strong>목표 불명확:</strong> 성공 지표 정의 안 함</li>
+                    </ul>
+                </div>
+
+                <h3>✅ 성공 전략</h3>
+                <div class="list-content">
+                    <ul>
+                        <li><strong>단계적 도입:</strong> 파일럿 → 핵심팀 → 조직</li>
+                        <li><strong>충분한 교육:</strong> 정기적인 워크숍과 멘토링</li>
+                        <li><strong>변화 관리:</strong> 팀의 우려사항 경청 및 해결</li>
+                        <li><strong>프로세스 통합:</strong> 기존 워크플로우에 맞게 조정</li>
+                        <li><strong>명확한 목표:</strong> 측정 가능한 성과 지표 설정</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🎓 다음 단계</h2>
+                <p>조직 전체 도입 전략을 배웠습니다. 다음은 성능 최적화 팁입니다:</p>
+                <div class="tip-box">
+                    <strong>👉 다음 섹션 "성능 최적화 팁"으로 진행하세요</strong>
+                    Claude Code를 최대한 효율적으로 사용하기 위한 다양한 팁과 기법을 배울 수 있습니다.
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="nav-buttons">
+                <a href="section-07.html" class="nav-button prev">← 이전: 실전 워크플로우</a>
+                <a href="section-09.html" class="nav-button next">다음: 성능 최적화 팁 →</a>
+            </div>
+            <p style="color: #999; font-size: 0.9em;">
+                이 가이드는 Anthropic Claude Code 공식 문서를 기반으로 작성되었습니다.<br>
+                최신 정보는 <a href="https://code.claude.com" style="color: #667eea;">code.claude.com</a>을 참고하세요.
+            </p>
+        </div>
+    </div>
+
+    <div class="back-to-top" id="backToTop">↑</div>
+
+    <script>
+        const backToTop = document.getElementById('backToTop');
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 300) {
+                backToTop.classList.add('show');
+            } else {
+                backToTop.classList.remove('show');
+            }
+        });
+        backToTop.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>실전 워크플로우 - Claude Code 가이드</title>
+    <link rel="stylesheet" href="common-styles.css">
+    <style>
+        /* Section-specific styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--apple-gradient-hero);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--apple-shadow-lg);
+            overflow: hidden;
+        }
+
+        .header p {
+            opacity: 0.95;
+            font-size: 1.05em;
+        }
+
+        .section h2 {
+            color: var(--apple-blue);
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--apple-blue);
+        }
+
+        .section h3 {
+            color: var(--apple-dark);
+        }
+
+        .description {
+            background: rgba(0, 122, 255, 0.05);
+            padding: var(--space-md);
+            border-left: 4px solid var(--apple-blue);
+            margin-bottom: var(--space-md);
+            border-radius: var(--radius-sm);
+            line-height: 1.7;
+        }
+
+        .comparison-table th {
+            background: var(--apple-gradient-primary);
+        }
+
+        .list-content {
+            margin: var(--space-md) 0;
+            line-height: 2;
+        }
+
+        .list-content ul, .list-content ol {
+            margin-left: 20px;
+        }
+
+        .list-content li {
+            margin-bottom: 8px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-md);
+        }
+
+        .nav-button {
+            flex: 1;
+            padding: 12px 20px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: 600;
+            text-align: center;
+            transition: all var(--transition-normal);
+        }
+
+        .nav-button.prev {
+            background: var(--apple-gray);
+            color: var(--apple-text);
+        }
+
+        .nav-button.prev:hover {
+            background: #E8E8ED;
+            opacity: 1;
+        }
+
+        .nav-button.next {
+            background: var(--apple-blue);
+            color: white;
+        }
+
+        .nav-button.next:hover {
+            background: #0051D5;
+            transform: translateX(3px);
+            opacity: 1;
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--apple-blue);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: all var(--transition-normal);
+            z-index: 999;
+            font-size: 1.5em;
+            box-shadow: var(--apple-shadow-md);
+        }
+
+        .back-to-top.show {
+            opacity: 1;
+        }
+
+        .back-to-top:hover {
+            background: #0051D5;
+            transform: translateY(-5px);
+            box-shadow: var(--apple-shadow-lg);
+        }
+
+        @media (max-width: 768px) {
+            .nav-buttons {
+                flex-direction: column;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                border-radius: 0;
+            }
+            .back-to-top {
+                display: none;
+            }
+            .nav-buttons {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>7️⃣ 실전 워크플로우</h1>
+            <p>실제 프로젝트에서 Claude Code를 사용하는 방법</p>
+        </div>
+
+        <div class="breadcrumb">
+            <a href="index.html">📍 홈</a> > <strong>실전 워크플로우</strong>
+        </div>
+
+        <div class="content">
+            <div class="section">
+                <div class="description">
+                    이 섹션에서는 실제 프로젝트에서 Claude Code를 어떻게 사용하는지 구체적인 시나리오를 통해 배워봅시다.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🐛 버그 수정 워크플로우</h2>
+
+                <h3>시나리오: 로그인 에러 수정</h3>
+                <p>사용자가 로그인할 때 "Cannot read property 'id' of undefined" 에러가 발생합니다.</p>
+
+                <h3>단계 1: 버그 상황 파악</h3>
+                <div class="code-block"><code>cd /path/to/project
+claude --sandbox
+
+당신: 사용자가 로그인할 때 "Cannot read property 'id' of undefined" 에러가 나.
+에러는 src/api/auth.js:82에서 발생하는데,
+비밀번호가 맞을 때도 틀릴 때도 같은 에러가 나.
+스택 트레이스를 보니 getUserData 함수에서 발생하는 것 같아.</code></div>
+
+                <h3>단계 2: Claude Code의 자동 분석</h3>
+                <div class="code-block"><code>Claude Code는 자동으로:
+1. src/api/auth.js 파일 읽음
+2. 82번 라인 확인
+3. getUserData 함수 분석
+4. null 체크 누락 발견
+5. 수정 계획 제시</code></div>
+
+                <h3>단계 3: 검토 및 승인</h3>
+                <div class="code-block"><code>Claude Code의 제안을 검토:
+✅ 변경 계획 확인
+✅ 파일 변경사항 확인
+✅ 테스트 코드 추가 확인</code></div>
+
+                <h3>단계 4: 자동 수정 및 테스트</h3>
+                <div class="code-block"><code>Claude Code:
+1. null 체크 코드 추가
+2. 적절한 에러 메시지 반환
+3. 테스트 코드 작성
+4. 테스트 실행
+5. 모든 테스트 통과 확인</code></div>
+
+                <h3>단계 5: 결과 검증</h3>
+                <div class="code-block"><code>git diff
+# 변경사항 검토
+
+npm test
+# 모든 테스트 통과 확인
+
+당신: 좋아! 커밋해줄래?
+Claude Code: 커밋 완료</code></div>
+            </div>
+
+            <div class="section">
+                <h2>✨ 새 기능 구현 워크플로우</h2>
+
+                <h3>시나리오: 프로필 사진 업로드 기능 추가</h3>
+                <p>사용자 프로필에 프로필 사진 업로드 기능을 추가해야 합니다.</p>
+
+                <h3>단계 1: 요구사항 정의</h3>
+                <div class="code-block"><code>claude
+
+당신: 사용자 프로필에서 프로필 사진 업로드 기능을 추가해줄래?
+
+요구사항:
+- JPG, PNG만 허용 (5MB 이하)
+- 업로드 후 600x600으로 리사이징
+- 기존 사진이 있으면 삭제 후 새로 저장
+- 업로드 진행상황 표시
+- 오류 시 사용자 친화적 메시지
+
+먼저 테스트를 작성한 후 구현해줄래?</code></div>
+
+                <h3>단계 2: 작업 분해</h3>
+                <div class="code-block"><code>Claude Code가 자동으로 작업을 분해:
+1. 요구사항 분석
+2. 테스트 작성 (Jest)
+3. API 엔드포인트 구현
+4. 파일 검증 로직
+5. 이미지 리사이징
+6. 프론트엔드 UI 업데이트
+7. 에러 처리
+8. 전체 통합 테스트</code></div>
+
+                <h3>단계 3: 테스트 작성 및 실행</h3>
+                <div class="code-block"><code>Claude Code:
+1. tests/uploadProfile.test.js 생성
+2. 모든 테스트 케이스 작성
+3. 테스트 실행
+4. 모두 실패 (아직 구현 안 됨) ✓</code></div>
+
+                <h3>단계 4: 기능 구현</h3>
+                <div class="code-block"><code>Claude Code:
+1. src/api/profile.js에 업로드 엔드포인트 추가
+2. 파일 검증 로직 구현
+3. 이미지 리사이징 구현
+4. 기존 파일 삭제 로직
+5. UI 컴포넌트 업데이트</code></div>
+
+                <h3>단계 5: 테스트 실행</h3>
+                <div class="code-block"><code>npm test
+
+Claude Code가 테스트 결과를 분석하고:
+- 실패한 테스트 확인
+- 원인 파악
+- 코드 수정
+- 재테스트
+- 모든 테스트 통과</code></div>
+
+                <h3>단계 6: 통합 테스트</h3>
+                <div class="code-block"><code>Claude Code:
+1. 실제로 파일 업로드 테스트
+2. 이미지 리사이징 결과 확인
+3. 데이터베이스 저장 확인
+4. 프론트엔드 표시 확인</code></div>
+
+                <h3>단계 7: 완료 및 커밋</h3>
+                <div class="code-block"><code>git diff
+# 모든 변경사항 검토
+
+npm test
+# 최종 테스트 통과
+
+git add .
+git commit -m "feat: 프로필 사진 업로드 기능 추가"</code></div>
+            </div>
+
+            <div class="section">
+                <h2>♻️ 리팩토링 워크플로우</h2>
+
+                <h3>시나리오: 함수 복잡도 감소</h3>
+                <div class="code-block"><code>claude
+
+당신: 이 함수가 너무 복잡해.
+src/utils/dataProcessor.js의 processData 함수를 정리해줄 수 있어?
+
+요구사항:
+- 더 작은 함수들로 분리
+- 각 함수는 한 가지 일만
+- 테스트 가능하게
+- 성능 저하 없이</code></div>
+
+                <h3>Claude Code의 작업 과정</h3>
+                <div class="code-block"><code>1. 함수 분석 및 복잡도 계산
+2. 분리 계획 제시
+3. 현재 테스트 확인
+4. 함수 분리
+5. 새로운 헬퍼 함수 추가
+6. 기존 테스트 검증
+7. 새 테스트 추가
+8. 성능 벤치마크 비교</code></div>
+
+                <h3>검토 포인트</h3>
+                <div class="list-content">
+                    <ul>
+                        <li>함수별 책임이 명확한가?</li>
+                        <li>코드 가독성이 개선되었는가?</li>
+                        <li>성능이 유지되었는가?</li>
+                        <li>모든 테스트가 통과하는가?</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🔍 코드 리뷰 및 보안 분석</h2>
+
+                <h3>코드 리뷰 워크플로우</h3>
+                <div class="code-block"><code>claude
+
+당신: 이 PR의 코드를 리뷰해줄 수 있어?
+변경사항 링크: [PR URL]
+
+체크해야 할 항목:
+- CLAUDE.md의 코딩 규칙 준수
+- 성능 문제
+- 보안 취약점
+- 테스트 커버리지
+- 에러 처리</code></div>
+
+                <h3>/security-review 명령어</h3>
+                <p>보안 관련 문제를 자동으로 검사합니다:</p>
+                <div class="code-block"><code>claude
+/security-review
+
+Claude Code가 자동으로 검사:
+1. SQL Injection 취약점
+2. XSS 취약점
+3. 인증/권한 문제
+4. 민감한 정보 노출
+5. 의존성 보안 문제
+6. 암호 관련 문제</code></div>
+
+                <h3>리뷰 결과</h3>
+                <div class="code-block"><code>✅ 통과 항목
+- 코딩 규칙 준수
+
+⚠️ 경고 항목
+- 에러 처리 미흡 (3곳)
+- 테스트 커버리지 70% (목표: 80%)
+
+❌ 실패 항목
+- 보안: SQL 매개변수화 필수 (2곳)</code></div>
+
+                <h3>자동 수정</h3>
+                <div class="code-block"><code>당신: 경고와 실패 항목을 모두 수정해줄 수 있어?
+Claude Code: 수정 중...
+- SQL 매개변수화 추가
+- 에러 처리 추가
+- 테스트 추가
+- 모든 테스트 통과 확인</code></div>
+            </div>
+
+            <div class="section">
+                <h2>📊 성과 측정</h2>
+
+                <h3>작업 효율성</h3>
+                <div class="list-content">
+                    <ul>
+                        <li><strong>개발 시간:</strong> 50-70% 단축</li>
+                        <li><strong>버그 수정:</strong> 80% 자동화</li>
+                        <li><strong>코드 품질:</strong> 일관성 개선</li>
+                        <li><strong>테스트 커버리지:</strong> 85% 이상</li>
+                    </ul>
+                </div>
+
+                <h3>추적 방법</h3>
+                <div class="code-block"><code># 커밋 전 원본 시간 기록
+time_start=$(date +%s)
+
+claude
+실행...
+
+# 완료 후 시간 계산
+time_end=$(date +%s)
+duration=$((time_end - time_start))
+echo "작업 시간: ${duration}초"</code></div>
+            </div>
+
+            <div class="section">
+                <h2>📋 상세 워크플로우 예시</h2>
+
+                <h3>시나리오 1: 레거시 코드 리팩토링 (3,000줄 컴포넌트)</h3>
+
+                <p><strong>상황:</strong> 2년 전 작성된 3,000줄짜리 React 컴포넌트를 현대적인 구조로 리팩토링</p>
+
+                <div class="benefit-grid">
+                    <div class="benefit-item">
+                        <strong>전통적인 방법</strong>
+                        3-5일 소요 (코드 이해 4-6시간 + 테스트 작성 4-6시간 + 리팩토링 16-24시간)
+                    </div>
+                    <div class="benefit-item">
+                        <strong>Claude Code와 함께</strong>
+                        4-6시간 소요 (85% 시간 단축)
+                    </div>
+                </div>
+
+                <h4>단계별 프로세스</h4>
+
+                <p><strong>1단계: 컨텍스트 제공 (5분)</strong></p>
+                <div class="code-block"><code>You: "src/components/UserDashboard.tsx를 리팩토링하고 싶어.
+      이 파일은 3000줄이고, 여러 기능이 섞여 있어.
+      목표는:
+      1. 기능별로 작은 컴포넌트로 분리
+      2. Custom hooks로 로직 추출
+      3. TypeScript 타입 개선
+      4. 테스트 추가
+
+      먼저 파일을 분석하고 리팩토링 계획을 세워줘."</code></div>
+
+                <p><strong>2단계: Claude의 자동 분석 (2-3분)</strong></p>
+                <div class="code-block"><code>Claude: "파일을 분석했습니다. 다음과 같이 구성되어 있네요:
+
+📊 구조 분석:
+- State: 25개 useState (너무 많음)
+- API calls: 8개 엔드포인트 직접 fetch
+- 이벤트 핸들러: 15개
+- 렌더링 로직: 500줄
+
+🎯 리팩토링 계획:
+
+1단계: Custom Hooks 추출
+  - useUserData.ts (API 호출)
+  - useUserStats.ts (통계 계산)
+  - useNotifications.ts (알림 관리)
+
+2단계: 컴포넌트 분리
+  - UserProfile.tsx (프로필 섹션)
+  - UserStats.tsx (통계 대시보드)
+  - UserActivity.tsx (활동 내역)
+  - UserSettings.tsx (설정)
+
+3단계: 타입 정의
+  - types/user.ts
+
+4단계: 테스트
+  - __tests__/UserDashboard.test.tsx
+
+진행할까요?"</code></div>
+
+                <p><strong>결과:</strong></p>
+                <ul>
+                    <li>줄 수: 3,000 → 1,200 (60% 감소)</li>
+                    <li>테스트 커버리지: 0% → 85%</li>
+                    <li>재사용 가능한 hooks: 3개 추출</li>
+                </ul>
+
+                <h3>시나리오 2: 프로덕션 긴급 버그 수정</h3>
+
+                <p><strong>상황:</strong> 금요일 저녁 6시. 고객들이 결제를 할 수 없다는 제보 쇄도. 에러 로그: "Stripe API timeout"</p>
+
+                <div class="benefit-grid">
+                    <div class="benefit-item">
+                        <strong>전통적인 방법</strong>
+                        2-4시간 + 높은 스트레스
+                    </div>
+                    <div class="benefit-item">
+                        <strong>Claude Code와 함께</strong>
+                        20-40분 (88% 시간 단축)
+                    </div>
+                </div>
+
+                <h4>단계별 프로세스</h4>
+
+                <p><strong>1단계: 즉시 컨텍스트 제공 (30초)</strong></p>
+                <div class="code-block"><code>You: "URGENT: 프로덕션에서 결제가 안 됨.
+      에러: Stripe API timeout
+      로그: logs/error-2024-01-15.log
+      빨리 원인 찾고 수정해줘"</code></div>
+
+                <p><strong>2단계: Claude의 즉시 분석 (2-3분)</strong></p>
+                <div class="code-block"><code>Claude: [에러 로그 분석]
+  "logs/error-2024-01-15.log를 분석했습니다.
+
+  🔍 발견한 패턴:
+  - 18:02부터 Stripe API timeout 발생
+  - 모두 POST /api/checkout에서 발생
+  - 타임아웃: 30초 (Stripe 기본 timeout)
+
+  🎯 의심되는 원인:
+  createPaymentIntent 함수가 이제 두 가지 작업을 함:
+  1. Stripe Payment Intent 생성 (빠름)
+  2. PDF invoice 생성 (느림, 20-30초)
+
+  이 두 작업이 순차적으로 실행되어 30초 타임아웃 발생"</code></div>
+
+                <p><strong>3단계: 수정 및 배포 (15분)</strong></p>
+                <div class="code-block"><code>Claude: [자동 수정 진행]
+  ✅ Invoice 생성을 async background job으로 이동
+  ✅ 로컬 테스트: 결제 시간 31초 → 2.3초
+  ✅ 배포 완료 (18:23)
+
+  🎉 수정 완료!
+  - 총 소요: 23분
+  - 결제 시간: 31초 → 2.3초</code></div>
+
+                <p><strong>결과:</strong> Post-mortem 자동 생성, 주말 망침 방지 성공!</p>
+            </div>
+
+            <div class="section">
+                <h2>🎓 다음 단계</h2>
+                <p>개별 프로젝트에서의 워크플로우를 배웠습니다. 다음은 조직 전체 도입입니다:</p>
+                <div class="tip-box">
+                    <strong>👉 다음 섹션 "조직 전체 도입"으로 진행하세요</strong>
+                    팀 전체와 조직 전체에서 Claude Code를 성공적으로 도입하는 방법을 배울 수 있습니다.
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="nav-buttons">
+                <a href="section-06.html" class="nav-button prev">← 이전: Skills 구축</a>
+                <a href="section-08.html" class="nav-button next">다음: 조직 전체 도입 →</a>
+            </div>
+            <p style="color: #999; font-size: 0.9em;">
+                이 가이드는 Anthropic Claude Code 공식 문서를 기반으로 작성되었습니다.<br>
+                최신 정보는 <a href="https://code.claude.com" style="color: #667eea;">code.claude.com</a>을 참고하세요.
+            </p>
+        </div>
+    </div>
+
+    <div class="back-to-top" id="backToTop">↑</div>
+
+    <script>
+        const backToTop = document.getElementById('backToTop');
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 300) {
+                backToTop.classList.add('show');
+            } else {
+                backToTop.classList.remove('show');
+            }
+        });
+        backToTop.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>

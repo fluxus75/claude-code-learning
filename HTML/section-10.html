@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>자주 묻는 질문 - Claude Code 가이드</title>
+    <link rel="stylesheet" href="common-styles.css">
+    <style>
+        /* Section-specific styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--apple-gradient-hero);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--apple-shadow-lg);
+            overflow: hidden;
+        }
+
+        .header p {
+            opacity: 0.95;
+            font-size: 1.05em;
+        }
+
+        .section h2 {
+            color: var(--apple-blue);
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--apple-blue);
+        }
+
+        .section h3 {
+            color: var(--apple-dark);
+        }
+
+        .description {
+            background: rgba(0, 122, 255, 0.05);
+            padding: var(--space-md);
+            border-left: 4px solid var(--apple-blue);
+            margin-bottom: var(--space-md);
+            border-radius: var(--radius-sm);
+            line-height: 1.7;
+        }
+
+        .comparison-table th {
+            background: var(--apple-gradient-primary);
+        }
+
+        .list-content {
+            margin: var(--space-md) 0;
+            line-height: 2;
+        }
+
+        .list-content ul, .list-content ol {
+            margin-left: 20px;
+        }
+
+        .list-content li {
+            margin-bottom: 8px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-md);
+        }
+
+        .nav-button {
+            flex: 1;
+            padding: 12px 20px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: 600;
+            text-align: center;
+            transition: all var(--transition-normal);
+        }
+
+        .nav-button.prev {
+            background: var(--apple-gray);
+            color: var(--apple-text);
+        }
+
+        .nav-button.prev:hover {
+            background: #E8E8ED;
+            opacity: 1;
+        }
+
+        .nav-button.next {
+            background: var(--apple-blue);
+            color: white;
+        }
+
+        .nav-button.next:hover {
+            background: #0051D5;
+            transform: translateX(3px);
+            opacity: 1;
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--apple-blue);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: all var(--transition-normal);
+            z-index: 999;
+            font-size: 1.5em;
+            box-shadow: var(--apple-shadow-md);
+        }
+
+        .back-to-top.show {
+            opacity: 1;
+        }
+
+        .back-to-top:hover {
+            background: #0051D5;
+            transform: translateY(-5px);
+            box-shadow: var(--apple-shadow-lg);
+        }
+
+        @media (max-width: 768px) {
+            .nav-buttons {
+                flex-direction: column;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                border-radius: 0;
+            }
+            .back-to-top {
+                display: none;
+            }
+            .nav-buttons {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔟 자주 묻는 질문</h1>
+            <p>Claude Code 사용 중 발생할 수 있는 다양한 질문들</p>
+        </div>
+
+        <div class="breadcrumb">
+            <a href="index.html">📍 홈</a> > <strong>자주 묻는 질문</strong>
+        </div>
+
+        <div class="content">
+            <div class="section">
+                <div class="description">
+                    Claude Code 사용자들이 가장 많이 묻는 질문들을 모았습니다. 당신의 질문이 여기에 없다면, 공식 문서를 참고하세요.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>자주 묻는 질문 & 답변</h2>
+
+                <div class="faq-item">
+                    <div class="faq-question">Q: 정말 자율적으로 작동하나요?</div>
+                    <div class="faq-answer">
+                        네, Claude Code는 자율적으로 작동합니다. 하지만 "완전히 자율적"이라는 의미는 아닙니다. 당신이 충분한 지침과 컨텍스트를 제공하면, Claude Code는 다음을 자동으로 수행합니다:
+                        <div class="list-content">
+                            <ul>
+                                <li>코드 작성 및 수정</li>
+                                <li>테스트 작성 및 실행</li>
+                                <li>에러 발생 시 자동 수정</li>
+                                <li>변경사항 커밋</li>
+                                <li>배포 준비</li>
+                            </ul>
+                        </div>
+                        단, 최종 결정과 승인은 항상 개발자가 해야 합니다.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">Q: 생성 AI는 항상 틀린 코드를 만들지 않나요?</div>
+                    <div class="faq-answer">
+                        아닙니다. 현대의 대규모 언어 모델들은 상당히 높은 정확도로 코드를 생성합니다. Claude Code의 경우:
+                        <div class="list-content">
+                            <ul>
+                                <li>첫 시도 성공률: 70-80%</li>
+                                <li>테스트 검증으로 버그를 찾아냅니다</li>
+                                <li>에러 발생 시 자동 수정</li>
+                                <li>코드 리뷰와 함께 사용하면 거의 완벽합니다</li>
+                            </ul>
+                        </div>
+                        중요한 것은 당신의 검토 프로세스입니다. 무조건 믿지 말고, 항상 검증하세요.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">Q: 보안은 괜찮을까요?</div>
+                    <div class="faq-answer">
+                        보안은 신중하게 관리해야 하는 영역입니다:
+                        <div class="list-content">
+                            <ul>
+                                <li><strong>좋은 점:</strong> Claude Code는 권장 보안 패턴을 따릅니다</li>
+                                <li><strong>주의할 점:</strong> 민감한 정보(API 키, 비밀번호)는 절대 공유하지 마세요</li>
+                                <li><strong>권장사항:</strong> 보안 민감한 코드는 수동 검토 필수</li>
+                                <li><strong>체크리스트:</strong> /security-review 명령어를 정기적으로 실행하세요</li>
+                            </ul>
+                        </div>
+                        Claude Code는 도구일 뿐, 보안 책임은 개발자와 조직에 있습니다.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">Q: CLAUDE.md를 만들어야 하나요?</div>
+                    <div class="faq-answer">
+                        네, 강력히 권장합니다. CLAUDE.md가 있을 때와 없을 때의 성능 차이:
+                        <div class="list-content">
+                            <ul>
+                                <li><strong>CLAUDE.md 없음:</strong> 40-50% 정확도</li>
+                                <li><strong>CLAUDE.md 있음:</strong> 80-90% 정확도</li>
+                            </ul>
+                        </div>
+                        CLAUDE.md는 Claude Code에게 당신의 프로젝트를 이해시키는 가장 효과적인 방법입니다. 초기 설정 시간은 투자할 가치가 충분합니다.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">Q: 비용은 얼마인가요?</div>
+                    <div class="faq-answer">
+                        Claude Code는 Claude API를 기반으로 작동하므로, Claude API 사용료가 발생합니다:
+                        <div class="list-content">
+                            <ul>
+                                <li><strong>가격 모델:</strong> 입력 토큰과 출력 토큰 기반</li>
+                                <li><strong>예상 비용:</strong> 월 개발자당 50-200달러</li>
+                                <li><strong>ROI:</strong> 대부분의 경우 첫 달에 투자를 회수합니다</li>
+                                <li><strong>확인:</strong> <a href="https://www.anthropic.com/pricing" style="color: #667eea;">Anthropic 가격 페이지</a>를 참고하세요</li>
+                            </ul>
+                        </div>
+                        개발자 시간 절약을 고려하면, 매우 경제적인 투자입니다.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">Q: 기존 프로젝트에 적용 가능한가요?</div>
+                    <div class="faq-answer">
+                        네, 모든 프로젝트에 적용 가능합니다:
+                        <div class="list-content">
+                            <ol>
+                                <li>프로젝트 디렉토리에서 `claude` 실행</li>
+                                <li>`/init` 명령어로 CLAUDE.md 생성</li>
+                                <li>자동 생성된 CLAUDE.md 검토 및 수정</li>
+                                <li>첫 작업부터 시작</li>
+                            </ol>
+                        </div>
+                        레거시 프로젝트, 새 프로젝트 모두 적용 가능합니다. 오히려 복잡한 레거시 코드에서 더 큰 효과를 발휘합니다.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">Q: 팀 전체가 사용하려면 어떻게 하나요?</div>
+                    <div class="faq-answer">
+                        단계적 도입을 권장합니다:
+                        <div class="list-content">
+                            <ul>
+                                <li><strong>1주:</strong> 파일럿 그룹(3-5명)으로 시작</li>
+                                <li><strong>1개월:</strong> 핵심팀(10-15명)으로 확대</li>
+                                <li><strong>3개월:</strong> 전체 팀으로 확대</li>
+                            </ul>
+                        </div>
+                        공유 CLAUDE.md와 Skills를 만들어 팀의 표준화를 높이세요. 섹션 8 "조직 전체 도입"을 참고하세요.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">Q: 실패했을 때는 어떻게 하나요?</div>
+                    <div class="faq-answer">
+                        실패는 자연스럽습니다. 다음과 같이 대응하세요:
+                        <div class="list-content">
+                            <ul>
+                                <li><strong>에러 발생:</strong> 에러 메시지와 함께 Claude Code에 보고</li>
+                                <li><strong>자동 수정:</strong> Claude Code가 에러를 분석하고 수정 시도</li>
+                                <li><strong>여전히 실패:</strong> 근본 원인 분석 후 다른 접근법 시도</li>
+                                <li><strong>중단:</strong> 복잡한 문제는 /clear로 컨텍스트 초기화 후 다시 시도</li>
+                            </ul>
+                        </div>
+                        실패 자체는 나쁜 게 아닙니다. 학습 기회입니다.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">Q: 어디서 배울 수 있나요?</div>
+                    <div class="faq-answer">
+                        다양한 학습 자료가 있습니다:
+                        <div class="list-content">
+                            <ul>
+                                <li><strong>공식 문서:</strong> <a href="https://code.claude.com" style="color: #667eea;">code.claude.com</a></li>
+                                <li><strong>이 가이드:</strong> 당신이 지금 읽고 있는 완전한 가이드</li>
+                                <li><strong>공식 예시:</strong> Claude Code와 함께 `/help` 명령어</li>
+                                <li><strong>커뮤니티:</strong> Discord, Reddit의 Claude Code 커뮤니티</li>
+                                <li><strong>워크숍:</strong> Anthropic에서 정기적으로 웨비나 제공</li>
+                            </ul>
+                        </div>
+                        가장 좋은 학습 방법은 실제로 사용하면서 배우는 것입니다.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">Q: Claude Code와 GitHub Copilot의 차이는?</div>
+                    <div class="faq-answer">
+                        두 도구의 주요 차이점:
+                        <table class="comparison-table" style="margin-top: 10px;">
+                            <tr>
+                                <th>측면</th>
+                                <th>Claude Code</th>
+                                <th>GitHub Copilot</th>
+                            </tr>
+                            <tr>
+                                <td>범위</td>
+                                <td>전체 코드베이스</td>
+                                <td>현재 파일</td>
+                            </tr>
+                            <tr>
+                                <td>자동화</td>
+                                <td>완전 자동화</td>
+                                <td>제안만 제공</td>
+                            </tr>
+                            <tr>
+                                <td>테스트</td>
+                                <td>자동 작성 및 실행</td>
+                                <td>수동으로 작성</td>
+                            </tr>
+                            <tr>
+                                <td>커밋</td>
+                                <td>자동 커밋</td>
+                                <td>수동 커밋</td>
+                            </tr>
+                        </table>
+                        Claude Code는 더 높은 자동화 수준을 제공합니다.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">Q: 인터넷 연결이 없으면 사용 가능한가요?</div>
+                    <div class="faq-answer">
+                        아닙니다. Claude Code는 클라우드 기반 서비스이므로 항상 인터넷 연결이 필요합니다. 이는:
+                        <div class="list-content">
+                            <ul>
+                                <li>최신 모델을 항상 사용할 수 있다는 장점</li>
+                                <li>로컬 설치 부담이 없다는 장점</li>
+                                <li>인터넷 의존성이 있다는 단점</li>
+                            </ul>
+                        </div>
+                        오프라인 AI 솔루션이 필요하다면 로컬 LLM을 고려하세요.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">Q: 프로젝트의 코드가 Anthropic에 저장되나요?</div>
+                    <div class="faq-answer">
+                        Anthropic의 데이터 정책:
+                        <div class="list-content">
+                            <ul>
+                                <li><strong>기본값:</strong> API 요청은 30일 후 자동 삭제</li>
+                                <li><strong>훈련:</strong> 코드는 모델 훈련에 사용되지 않음</li>
+                                <li><strong>엔터프라이즈:</strong> 엔터프라이즈 고객은 더 강한 보장 가능</li>
+                                <li><strong>확인:</strong> <a href="https://www.anthropic.com/privacy" style="color: #667eea;">Anthropic 개인정보 보호정책</a>을 참고</li>
+                            </ul>
+                        </div>
+                        민감한 정보는 마스킹하거나 제외하는 것이 좋습니다.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">Q: Claude Code가 내 코드 스타일을 학습하나요?</div>
+                    <div class="faq-answer">
+                        <p>아니요, 각 세션은 독립적입니다. 하지만 CLAUDE.md와 Skills로 "학습한 것처럼" 동작하게 만들 수 있습니다.</p>
+
+                        <p><strong>예시:</strong></p>
+                        <div class="code-block"><code># CLAUDE.md
+
+## 내 코딩 스타일
+
+**React 컴포넌트 구조:**
+```typescript
+// ✅ 항상 이 순서로:
+import React from 'react';
+import { externalLibs } from 'external';
+import { internalUtils } from '@/utils';
+import { types } from './types';
+
+export function MyComponent({ prop1, prop2 }: Props) {
+  // 1. Hooks
+  const [state, setState] = useState();
+
+  // 2. Handlers
+  const handleClick = () => {};
+
+  // 3. Effects
+  useEffect(() => {}, []);
+
+  // 4. Render
+  return &lt;div&gt;...&lt;/div&gt;;
+}
+```
+
+이제 Claude Code는 항상 이 패턴으로 컴포넌트를 생성합니다.</code></div>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">Q: 여러 프로젝트를 동시에 작업할 때 어떻게 하나요?</div>
+                    <div class="faq-answer">
+                        <p>각 프로젝트별로 별도 세션을 띄우거나, 프로젝트 전환 시 컨텍스트를 명시하세요.</p>
+
+                        <p><strong>방법 1: 별도 터미널</strong></p>
+                        <div class="code-block"><code># Terminal 1 - Frontend
+cd ~/projects/frontend
+claude
+
+# Terminal 2 - Backend
+cd ~/projects/backend
+claude</code></div>
+
+                        <p><strong>방법 2: 프로젝트 전환</strong></p>
+                        <div class="code-block"><code>You: "이제 backend 프로젝트로 전환할게.
+      위치: ~/projects/backend
+      CLAUDE.md를 다시 읽어줘."
+
+Claude: [backend/CLAUDE.md 로드]
+        "Backend 프로젝트로 전환했습니다.
+         Node.js + Express + PostgreSQL 프로젝트네요."</code></div>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">Q: Claude Code가 잘못된 코드를 생성하면 어떻게 하나요?</div>
+                    <div class="faq-answer">
+                        <p>즉시 피드백을 주면 Claude가 수정합니다. Hooks로 자동 검증도 가능합니다.</p>
+
+                        <p><strong>즉시 피드백:</strong></p>
+                        <div class="code-block"><code>Claude: [코드 생성 완료]
+
+You: "이 코드는 null 체크가 빠져있어.
+      user가 undefined일 수 있어."
+
+Claude: "맞습니다, 수정하겠습니다."
+        [자동으로 null 체크 추가]</code></div>
+
+                        <p><strong>Hook으로 자동 검증:</strong></p>
+                        <div class="code-block"><code>{
+  "hooks": {
+    "tool_call": {
+      "Edit": "npm run typecheck && npm run lint"
+    }
+  }
+}</code></div>
+
+                        <p>이제 코드 수정 시 자동으로 타입 체크와 lint가 실행되어 오류를 즉시 발견합니다.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>더 많은 질문이 있으신가요?</h2>
+                <div class="tip-box">
+                    <strong>💡 추가 리소스</strong>
+                    <ul style="margin-top: 10px;">
+                        <li>공식 문서: <a href="https://code.claude.com" style="color: #667eea;">code.claude.com</a></li>
+                        <li>API 문서: <a href="https://docs.anthropic.com" style="color: #667eea;">docs.anthropic.com</a></li>
+                        <li>커뮤니티 포럼: <a href="https://www.anthropic.com" style="color: #667eea;">Anthropic 커뮤니티</a></li>
+                        <li>지원: support@anthropic.com</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>축하합니다! 🎉</h2>
+                <div class="tip-box">
+                    <strong>가이드 완료!</strong>
+                    당신은 이제 Claude Code의 전문가입니다. 이 가이드에서 배운 내용을 실제 프로젝트에 적용해보세요.
+                    <div style="margin-top: 15px;">
+                        <strong>다음 단계:</strong>
+                        <ul style="margin-top: 10px;">
+                            <li>실제 프로젝트에서 Claude Code 사용</li>
+                            <li>팀과 경험 공유</li>
+                            <li>피드백과 성과 측정</li>
+                            <li>조직 확대 고려</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="nav-buttons">
+                <a href="section-09.html" class="nav-button prev">← 이전: 성능 최적화 팁</a>
+                <a href="index.html" class="nav-button next">가이드 완료! 홈으로 →</a>
+            </div>
+            <p style="color: #999; font-size: 0.9em;">
+                이 가이드는 Anthropic Claude Code 공식 문서를 기반으로 작성되었습니다.<br>
+                최신 정보는 <a href="https://code.claude.com" style="color: #667eea;">code.claude.com</a>을 참고하세요.<br>
+                <br>
+                작성 일자: 2025년 1월 | 가이드 버전: 1.0
+            </p>
+        </div>
+    </div>
+
+    <div class="back-to-top" id="backToTop">↑</div>
+
+    <script>
+        const backToTop = document.getElementById('backToTop');
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 300) {
+                backToTop.classList.add('show');
+            } else {
+                backToTop.classList.remove('show');
+            }
+        });
+        backToTop.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>

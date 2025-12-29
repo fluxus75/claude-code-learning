@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frontend Design with Skills - Claude Code 가이드</title>
+    <link rel="stylesheet" href="common-styles.css">
+    <style>
+        /* Section-specific styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--apple-gradient-hero);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--apple-shadow-lg);
+            overflow: hidden;
+        }
+
+        .header p {
+            opacity: 0.95;
+            font-size: 1.05em;
+        }
+
+        .section h2 {
+            color: var(--apple-blue);
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--apple-blue);
+        }
+
+        .section h3 {
+            color: var(--apple-dark);
+        }
+
+        .description {
+            background: rgba(0, 122, 255, 0.05);
+            padding: var(--space-md);
+            border-left: 4px solid var(--apple-blue);
+            margin-bottom: var(--space-md);
+            border-radius: var(--radius-sm);
+            line-height: 1.7;
+        }
+
+        .list-content {
+            margin: var(--space-md) 0;
+            line-height: 2;
+        }
+
+        .list-content ul, .list-content ol {
+            margin-left: 20px;
+        }
+
+        .list-content li {
+            margin-bottom: 8px;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-md);
+            margin: var(--space-md) 0;
+        }
+
+        .comparison-box {
+            background: var(--apple-gray);
+            padding: var(--space-md);
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .comparison-box.before {
+            border-left: 4px solid var(--apple-red);
+        }
+
+        .comparison-box.after {
+            border-left: 4px solid var(--apple-green);
+        }
+
+        .comparison-title {
+            font-weight: 600;
+            margin-bottom: var(--space-sm);
+            font-size: 1.1em;
+        }
+
+        .comparison-box.before .comparison-title {
+            color: var(--apple-red);
+        }
+
+        .comparison-box.after .comparison-title {
+            color: var(--apple-green);
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-md);
+        }
+
+        .nav-button {
+            flex: 1;
+            padding: 12px 20px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: 600;
+            text-align: center;
+            transition: all var(--transition-normal);
+        }
+
+        .nav-button.prev {
+            background: var(--apple-gray);
+            color: var(--apple-text);
+        }
+
+        .nav-button.prev:hover {
+            background: #E8E8ED;
+            opacity: 1;
+        }
+
+        .nav-button.next {
+            background: var(--apple-blue);
+            color: white;
+        }
+
+        .nav-button.next:hover {
+            background: #0051D5;
+            transform: translateX(3px);
+            opacity: 1;
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--apple-blue);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: all var(--transition-normal);
+            z-index: 999;
+            font-size: 1.5em;
+            box-shadow: var(--apple-shadow-md);
+        }
+
+        .back-to-top.show {
+            opacity: 1;
+        }
+
+        .back-to-top:hover {
+            background: #0051D5;
+            transform: translateY(-5px);
+            box-shadow: var(--apple-shadow-lg);
+        }
+
+        @media (max-width: 768px) {
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+            .nav-buttons {
+                flex-direction: column;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                border-radius: 0;
+            }
+            .back-to-top {
+                display: none;
+            }
+            .nav-buttons {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎨 Frontend Design with Skills</h1>
+            <p>Claude가 독창적이고 고품질의 프론트엔드를 생성하도록 가이드하기</p>
+        </div>
+
+        <div class="breadcrumb">
+            <a href="index.html">📍 홈</a> > <strong>Frontend Design with Skills</strong>
+        </div>
+
+        <div class="content">
+            <div class="section">
+                <div class="description">
+                    AI가 생성한 프론트엔드는 왜 항상 비슷해 보일까요? Inter 폰트, 보라색 그라데이션, 최소한의 애니메이션... 이 문제를 Skills로 해결하고 독창적인 UI를 만드는 방법을 배워봅시다.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>❌ The Generic Output Problem</h2>
+                <p>LLM에게 랜딩 페이지를 만들어달라고 하면 거의 항상 다음과 같은 결과가 나옵니다:</p>
+
+                <div class="comparison-grid">
+                    <div class="comparison-box before">
+                        <div class="comparison-title">❌ 전형적인 AI 생성 디자인</div>
+                        <ul>
+                            <li>폰트: Inter, Roboto, Arial</li>
+                            <li>색상: Purple gradient (#667eea → #764ba2)</li>
+                            <li>배경: Solid white</li>
+                            <li>애니메이션: 거의 없음</li>
+                            <li>레이아웃: 중앙 정렬, 대칭 구조</li>
+                        </ul>
+                    </div>
+
+                    <div class="comparison-box after">
+                        <div class="comparison-title">✅ 개선된 디자인</div>
+                        <ul>
+                            <li>폰트: JetBrains Mono, Playfair Display</li>
+                            <li>색상: 독창적인 브랜드 컬러</li>
+                            <li>배경: Layered gradients, patterns</li>
+                            <li>애니메이션: Staggered reveals</li>
+                            <li>레이아웃: Asymmetry, overlap</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="tip-box">
+                    <strong>🧠 왜 이런 일이 발생할까?</strong>
+                    <p><strong>Distributional Convergence</strong>: LLM은 학습 데이터에서 가장 흔한 패턴을 따릅니다. "안전한" 디자인 선택(누구에게나 통하고 아무도 싫어하지 않는)이 웹 학습 데이터를 지배하기 때문에, 명확한 가이드 없이는 Claude가 이 "고확률 중심"에서 샘플링합니다.</p>
+                    <p>결과? 고객을 대면하는 제품에서 이런 평범한 미학은 브랜드 정체성을 약화시키고 AI가 만든 인터페이스임을 즉시 알아볼 수 있게 만듭니다.</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🎯 The Steerability Challenge</h2>
+                <p>좋은 소식: Claude는 올바른 프롬프팅으로 매우 잘 조정됩니다.</p>
+
+                <div class="example-box">
+                    <div class="example-title">✅ 효과적인 가이드 예시</div>
+                    <div class="code-block"><code>"Inter와 Roboto 피하기"
+"solid colors 대신 atmospheric backgrounds 사용"
+"대칭 레이아웃 대신 asymmetry 사용"</code></div>
+                </div>
+
+                <p>하지만 이것은 실용적인 문제를 만듭니다:</p>
+
+                <div class="list-content">
+                    <ul>
+                        <li><strong>컨텍스트 오버헤드:</strong> 효과적인 프론트엔드 가이드는 타이포그래피 원칙, 색상 이론, 애니메이션 패턴, 배경 처리 등 여러 차원에 걸쳐 있습니다.</li>
+                        <li><strong>System Prompt 문제:</strong> 모든 가이드를 system prompt에 넣으면, Python 디버깅이나 이메일 작성 같은 무관한 작업에도 프론트엔드 디자인 컨텍스트가 따라다닙니다.</li>
+                        <li><strong>필요한 것:</strong> 도메인별 가이드를 정확히 필요할 때만 제공하고, 무관한 작업에는 영구적인 컨텍스트 오버헤드를 추가하지 않는 방법</li>
+                    </ul>
+                </div>
+
+                <div class="tip-box warning">
+                    <strong>⚠️ 핵심 질문</strong>
+                    <p>어떻게 Claude에게 도메인별 가이드를 <strong>정확히 필요할 때만</strong> 제공하고, 무관한 작업에는 영구적인 컨텍스트 오버헤드를 주지 않을 수 있을까?</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>💡 Skills: Dynamic Context Loading</h2>
+                <p>이것이 바로 Skills가 설계된 목적입니다: <strong>영구적인 오버헤드 없이 필요에 따라 전문화된 컨텍스트를 제공</strong></p>
+
+                <h3>Skills가 작동하는 방식</h3>
+                <div class="benefit-grid">
+                    <div class="benefit-item">
+                        <strong>📄 Document-Based</strong>
+                        Skill은 지침, 제약사항, 도메인 지식이 포함된 문서(주로 markdown)입니다. Claude가 file-reading 도구로 접근할 수 있는 지정 디렉토리에 저장됩니다.
+                    </div>
+                    <div class="benefit-item">
+                        <strong>🔄 On-Demand Loading</strong>
+                        모든 것을 미리 로드하는 대신, Claude가 런타임에 필요한 정보를 동적으로 로드하여 컨텍스트를 점진적으로 강화합니다.
+                    </div>
+                    <div class="benefit-item">
+                        <strong>🤖 Autonomous Identification</strong>
+                        필요한 도구와 함께 장착되면, Claude는 작업 유형에 따라 관련 Skills를 자율적으로 식별하고 로드할 수 있습니다.
+                    </div>
+                    <div class="benefit-item">
+                        <strong>⚡ Just-In-Time</strong>
+                        랜딩 페이지를 만들거나 React 컴포넌트를 생성하라는 요청을 받으면, Claude가 frontend design skill을 로드하고 지침을 적시에 적용합니다.
+                    </div>
+                </div>
+
+                <div class="tip-box success">
+                    <strong>✅ 핵심 멘탈 모델</strong>
+                    <p>Skills는 필요에 따라 활성화되는 <strong>프롬프트와 컨텍스트 리소스</strong>입니다. 영구적인 컨텍스트 오버헤드 없이 특정 작업 유형에 전문화된 가이드를 제공합니다.</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🎨 Anti-Patterns: 피해야 할 것들</h2>
+                <p>더 나은 프론트엔드 출력을 위해, 먼저 <strong>피해야 할 패턴</strong>을 명확히 정의해야 합니다.</p>
+
+                <h3>1. Generic Fonts (평범한 폰트)</h3>
+                <div class="example-box">
+                    <div class="example-title">❌ 절대 사용 금지</div>
+                    <div class="code-block"><code>/* 피해야 할 폰트들 */
+font-family: Inter, Roboto, Arial, Helvetica, Open Sans, Lato, Montserrat;
+font-family: -apple-system; /* 기본 시스템 폰트 */</code></div>
+                </div>
+
+                <div class="example-box">
+                    <div class="example-title">✅ 권장 대안</div>
+                    <div class="code-block"><code>/* Code/Technical */
+font-family: 'JetBrains Mono', 'Fira Code', 'Space Grotesk';
+
+/* Editorial/Elegant */
+font-family: 'Playfair Display', 'Crimson Pro', 'Lora';
+
+/* Modern/Technical */
+font-family: 'IBM Plex Sans', 'Source Sans 3';
+
+/* Distinctive */
+font-family: 'Bricolage Grotesque', 'Newsreader', 'Cabinet Grotesk';</code></div>
+                </div>
+
+                <h3>2. Clichéd Colors (평범한 색상)</h3>
+                <div class="comparison-grid">
+                    <div class="comparison-box before">
+                        <div class="comparison-title">❌ 피해야 할 색상</div>
+                        <div class="code-block"><code>/* Purple gradients */
+background: linear-gradient(
+  135deg,
+  #667eea 0%,
+  #764ba2 100%
+);
+
+/* Default Bootstrap blue */
+color: #007bff;
+
+/* 낮은 대비 파스텔 */
+background: #f0f0ff;</code></div>
+                    </div>
+
+                    <div class="comparison-box after">
+                        <div class="comparison-title">✅ 권장 패턴</div>
+                        <div class="code-block"><code>/* Dominant + Accent */
+--primary: #1a1a1a;
+--accent: #ff6b35;
+
+/* Monochromatic Depth */
+--dark: #0f0f0f;
+--mid: #2a2a2a;
+--light: #f5f5f5;
+
+/* Complementary Contrast */
+--blue: #007AFF;
+--orange: #FF9500;</code></div>
+                    </div>
+                </div>
+
+                <h3>3. Predictable Layouts (예측 가능한 레이아웃)</h3>
+                <div class="list-content">
+                    <ul>
+                        <li>❌ <strong>항상 중앙 정렬, 대칭 구조만 사용</strong> → ✅ Asymmetry (의도적 불균형)</li>
+                        <li>❌ <strong>예측 가능한 그리드 구조</strong> → ✅ Overlap (요소 겹치기로 깊이감)</li>
+                        <li>❌ <strong>모든 요소가 그리드에 정렬</strong> → ✅ Grid-Breaking (주요 요소는 그리드 탈출)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>✅ Best Practices: 권장 패턴</h2>
+
+                <h3>1. Typography (타이포그래피)</h3>
+                <div class="tip-box">
+                    <strong>💡 원칙</strong>
+                    <ul>
+                        <li><strong>High Contrast:</strong> Display + Monospace, Serif + Geometric Sans</li>
+                        <li><strong>Weight Extremes:</strong> 100/200 vs 800/900 (400 vs 600 아님)</li>
+                        <li><strong>Size Jumps:</strong> 3배 이상 차이 (1.5배 아님)</li>
+                        <li><strong>Variable Font:</strong> 다양한 weight 활용</li>
+                    </ul>
+                </div>
+
+                <div class="example-box">
+                    <div class="example-title">✅ Strong Contrast 예시</div>
+                    <div class="code-block"><code>/* High contrast pairing */
+h1 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 900;
+  font-size: 3rem;
+  letter-spacing: -0.02em;
+}
+
+body {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-weight: 200;
+  line-height: 1.8;
+}</code></div>
+                </div>
+
+                <h3>2. Motion & Animation</h3>
+                <div class="tip-box warning">
+                    <strong>⚡ 원칙</strong>
+                    <p>한 번의 잘 조율된 순간 > 흩어진 마이크로 인터랙션</p>
+                    <p>Page load에 staggered reveal을 사용하면 산발적인 hover 효과보다 훨씬 큰 즐거움을 줍니다.</p>
+                </div>
+
+                <div class="example-box">
+                    <div class="example-title">✅ Page Load Animation 예시</div>
+                    <div class="code-block"><code>/* Staggered reveal */
+.card {
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeInUp 0.6s ease-out forwards;
+}
+
+.card:nth-child(1) { animation-delay: 0.1s; }
+.card:nth-child(2) { animation-delay: 0.2s; }
+.card:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes fadeInUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}</code></div>
+                </div>
+
+                <h3>3. Backgrounds (배경)</h3>
+                <div class="tip-box">
+                    <strong>🎨 원칙</strong>
+                    <p>단색 배경 피하기, 깊이감 추가</p>
+                </div>
+
+                <div class="comparison-grid">
+                    <div class="comparison-box before">
+                        <div class="comparison-title">❌ Flat Background</div>
+                        <div class="code-block"><code>/* 피하기 */
+background: white;</code></div>
+                    </div>
+
+                    <div class="comparison-box after">
+                        <div class="comparison-title">✅ Layered Gradients</div>
+                        <div class="code-block"><code>background:
+  linear-gradient(
+    135deg,
+    rgba(255,107,107,0.1) 0%,
+    rgba(74,95,127,0.1) 100%
+  ),
+  linear-gradient(
+    45deg,
+    #f5f5f5 25%,
+    transparent 25%
+  );</code></div>
+                    </div>
+                </div>
+
+                <div class="example-box">
+                    <div class="example-title">✅ Mesh Gradients (Modern)</div>
+                    <div class="code-block"><code>background:
+  radial-gradient(at 20% 30%, #ff6b6b 0px, transparent 50%),
+  radial-gradient(at 80% 70%, #4a5f7f 0px, transparent 50%),
+  #f5f5f5;</code></div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🛠️ Frontend Aesthetics Skill 구조</h2>
+                <p>모든 개선사항을 하나의 재사용 가능한 Skill로 결합합니다.</p>
+
+                <div class="example-box">
+                    <div class="example-title">📄 skills/frontend-design/SKILL.md</div>
+                    <div class="code-block"><code>---
+name: frontend-aesthetics
+description: "Use when building web pages, React components, or any frontend UI"
+---
+
+# Frontend Aesthetics Skill
+
+## Overview
+You tend to converge toward generic, "on distribution" outputs.
+In frontend design, this creates what users call the "AI slop" aesthetic.
+Avoid this: make creative, distinctive frontends that surprise and delight.
+
+## Focus Areas
+
+### Typography
+Choose fonts that are beautiful, unique, and interesting.
+Avoid generic fonts like Arial and Inter; opt instead for distinctive
+choices that elevate the frontend's aesthetics.
+
+### Color & Theme
+Commit to a cohesive aesthetic. Use CSS variables for consistency.
+Dominant colors with sharp accents outperform timid, evenly-distributed palettes.
+
+### Motion
+Use animations for effects and micro-interactions.
+Focus on high-impact moments: one well-orchestrated page load with
+staggered reveals creates more delight than scattered micro-interactions.
+
+### Backgrounds
+Create atmosphere and depth rather than defaulting to solid colors.
+Layer CSS gradients, use geometric patterns, or add contextual effects.
+
+## Anti-Patterns
+- Overused font families (Inter, Roboto, Arial, system fonts)
+- Clichéd color schemes (particularly purple gradients on white backgrounds)
+- Predictable layouts and component patterns
+- Cookie-cutter design that lacks context-specific character
+
+## Guidelines
+Interpret creatively and make unexpected choices that feel genuinely
+designed for the context. Vary between light and dark themes, different
+fonts, different aesthetics. It is critical that you think outside the box!</code></div>
+                </div>
+
+                <div class="tip-box success">
+                    <strong>✅ Skill 크기</strong>
+                    <p>이 Skill은 약 400 토큰으로, 컨텍스트를 비대하게 만들지 않으면서도 타이포그래피, 색상, 모션, 배경 전반에 걸쳐 프론트엔드 출력을 극적으로 개선합니다.</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>📊 Before/After 비교</h2>
+
+                <h3>예시 1: SaaS Landing Page</h3>
+                <div class="comparison-grid">
+                    <div class="comparison-box before">
+                        <div class="comparison-title">❌ Skill 없이</div>
+                        <ul>
+                            <li>폰트: Inter (generic)</li>
+                            <li>색상: Purple gradient (#667eea → #764ba2)</li>
+                            <li>레이아웃: Standard centered</li>
+                            <li>배경: Solid white</li>
+                            <li>애니메이션: 없음</li>
+                        </ul>
+                    </div>
+
+                    <div class="comparison-box after">
+                        <div class="comparison-title">✅ Skill 사용</div>
+                        <ul>
+                            <li>폰트: Space Grotesk (distinctive)</li>
+                            <li>색상: Cohesive brand scheme</li>
+                            <li>레이아웃: Asymmetric, overlapping</li>
+                            <li>배경: Layered gradients</li>
+                            <li>애니메이션: Staggered reveals</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3>예시 2: Blog Layout</h3>
+                <div class="comparison-grid">
+                    <div class="comparison-box before">
+                        <div class="comparison-title">❌ Skill 없이</div>
+                        <ul>
+                            <li>폰트: Default system fonts</li>
+                            <li>배경: Flat white</li>
+                            <li>간격: Uniform spacing</li>
+                        </ul>
+                    </div>
+
+                    <div class="comparison-box after">
+                        <div class="comparison-title">✅ Skill 사용</div>
+                        <ul>
+                            <li>폰트: Playfair Display (editorial)</li>
+                            <li>배경: Atmospheric depth</li>
+                            <li>간격: Refined, varied</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3>예시 3: Admin Dashboard</h3>
+                <div class="comparison-grid">
+                    <div class="comparison-box before">
+                        <div class="comparison-title">❌ Skill 없이</div>
+                        <ul>
+                            <li>UI: Standard components</li>
+                            <li>계층: Minimal visual hierarchy</li>
+                            <li>테마: Light only</li>
+                        </ul>
+                    </div>
+
+                    <div class="comparison-box after">
+                        <div class="comparison-title">✅ Skill 사용</div>
+                        <ul>
+                            <li>UI: Bold typography</li>
+                            <li>계층: Clear visual hierarchy</li>
+                            <li>테마: Cohesive dark theme</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🚀 Frontend Design Skill 활용하기</h2>
+
+                <h3>Skill 자동 활성화 조건</h3>
+                <div class="list-content">
+                    <ul>
+                        <li>웹 페이지 빌드 시</li>
+                        <li>React, Vue 등 프론트엔드 컴포넌트 개발 시</li>
+                        <li>HTML/CSS/JavaScript 작업 시</li>
+                        <li>랜딩 페이지, 대시보드, 블로그 레이아웃 생성 시</li>
+                    </ul>
+                </div>
+
+                <h3>수동 활성화</h3>
+                <div class="example-box">
+                    <div class="example-title">💬 명시적 요청</div>
+                    <div class="code-block"><code>"frontend-design skill을 사용해서 랜딩 페이지를 만들어줘"
+
+"frontend-design 원칙을 적용해서 이 컴포넌트를 개선해줘"
+
+"use the frontend-aesthetics skill to build this dashboard"</code></div>
+                </div>
+
+                <h3>Progressive Disclosure 구조</h3>
+                <div class="benefit-grid">
+                    <div class="benefit-item">
+                        <strong>📄 SKILL.md</strong>
+                        핵심 원칙과 빠른 참조 (약 400 토큰)
+                    </div>
+                    <div class="benefit-item">
+                        <strong>📚 references/</strong>
+                        특정 주제에 대한 심층 가이드:
+                        - typography.md
+                        - color-theory.md
+                        - motion-design.md
+                        - backgrounds.md
+                    </div>
+                    <div class="benefit-item">
+                        <strong>💡 examples/</strong>
+                        실제 작동하는 완성 코드:
+                        - landing-page/
+                        - dashboard/
+                        - blog/
+                    </div>
+                    <div class="benefit-item">
+                        <strong>⚡ On-Demand</strong>
+                        필요에 따라 상세 정보 제공, 영구적인 컨텍스트 오버헤드 없음
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>📈 예상 효과</h2>
+
+                <div class="benefit-grid">
+                    <div class="benefit-item">
+                        <strong>⏱️ 시간 절감</strong>
+                        랜딩 페이지 생성: 20-30분 → 5-10분 (70% 단축)
+                    </div>
+                    <div class="benefit-item">
+                        <strong>🔄 수정 감소</strong>
+                        디자인 수정 횟수: 5-10회 → 1-2회 (80% 감소)
+                    </div>
+                    <div class="benefit-item">
+                        <strong>🎨 품질 향상</strong>
+                        팀 전체 디자인 일관성 확보, "AI가 만든 것 같다"는 피드백 방지
+                    </div>
+                    <div class="benefit-item">
+                        <strong>🏢 조직 지식</strong>
+                        Skill이 조직 지식으로 지속되고 확장되어, 프로젝트 전반에 걸쳐 일관된 품질 보장
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🎓 핵심 통찰</h2>
+                <div class="tip-box success">
+                    <strong>💡 Language Model Capabilities</strong>
+                    <p>모델은 종종 기본적으로 표현하는 것보다 더 많은 능력을 가지고 있습니다. Claude는 강력한 디자인 이해를 가지고 있지만, 가이드 없이는 distributional convergence가 이를 가립니다.</p>
+                    <p>System prompt에 모든 지침을 추가할 수 있지만, 그러면 모든 요청이 프론트엔드 디자인 컨텍스트를 포함하게 됩니다. 대신 Skills를 사용하면 Claude를 지속적인 가이드가 필요한 도구에서 모든 작업에 도메인 전문성을 가져오는 도구로 변환합니다.</p>
+                </div>
+
+                <div class="tip-box">
+                    <strong>🔧 Customization</strong>
+                    <p>Skills는 고도로 맞춤화 가능합니다. 회사의 디자인 시스템, 특정 컴포넌트 패턴, 산업별 UI 규칙 등 구체적인 요구사항에 맞춰 직접 만들 수 있습니다.</p>
+                    <p>이러한 결정을 Skill로 인코딩하면, 에이전트 사고의 구성 요소를 전체 개발 팀이 활용할 수 있는 재사용 가능한 자산으로 변환합니다.</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🚀 시작하기</h2>
+                <div class="list-content">
+                    <ol>
+                        <li><strong>Skill 생성:</strong> skills/frontend-design/ 폴더 생성</li>
+                        <li><strong>SKILL.md 작성:</strong> 위의 템플릿 사용</li>
+                        <li><strong>References 추가:</strong> 필요에 따라 상세 가이드 추가</li>
+                        <li><strong>Examples 포함:</strong> 실제 작동하는 코드 예시</li>
+                        <li><strong>테스트:</strong> "frontend-design skill 사용해서 랜딩 페이지 만들어줘"</li>
+                    </ol>
+                </div>
+
+                <div class="tip-box warning">
+                    <strong>⚡ Quality Checklist</strong>
+                    <p>프로덕션 코드 완성 전 필수 검증:</p>
+                    <ul>
+                        <li>❌ <strong>NO</strong> Inter, Roboto, Arial 폰트</li>
+                        <li>❌ <strong>NO</strong> purple gradient (#667eea → #764ba2)</li>
+                        <li>❌ <strong>NO</strong> default Bootstrap/Tailwind 색상</li>
+                        <li>✅ <strong>YES</strong> 독창적인 폰트 선택 (명확한 근거)</li>
+                        <li>✅ <strong>YES</strong> 응집력 있는 색상 시스템 (CSS variables)</li>
+                        <li>✅ <strong>YES</strong> 최소 1개 이상의 애니메이션</li>
+                        <li>✅ <strong>YES</strong> 배경에 깊이감 (단색 아님)</li>
+                        <li>✅ <strong>YES</strong> 고유한 특성 (무엇이 기억에 남는가?)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>❓ FAQ</h2>
+
+                <div class="faq-item">
+                    <div class="faq-question">Q: 이 Skill은 어떤 프레임워크와 호환되나요?</div>
+                    <div class="faq-answer">
+                        <p>모든 프론트엔드 프레임워크와 호환됩니다: React, Vue, Angular, Svelte, 또는 순수 HTML/CSS/JS. Skill은 프레임워크별 코드가 아닌 디자인 원칙을 제공합니다.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">Q: 회사 브랜드 가이드라인을 Skills에 포함할 수 있나요?</div>
+                    <div class="faq-answer">
+                        <p>네! 실제로 그것이 권장사항입니다. references/ 폴더에 brand-guidelines.md를 추가하여 회사 로고, 색상 팔레트, 타이포그래피 규칙, 톤 앤 매너 등을 포함하세요.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">Q: Skill이 너무 많으면 어떻게 되나요?</div>
+                    <div class="faq-answer">
+                        <p>Skills는 필요할 때만 로드되므로, 많은 Skills를 가져도 성능에 영향을 주지 않습니다. Claude가 작업 유형에 따라 관련 Skills를 자율적으로 식별합니다.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">Q: 이 패턴은 프론트엔드 외에도 적용될 수 있나요?</div>
+                    <div class="faq-answer">
+                        <p>네! Claude가 기본적으로 평범한 출력을 생성하지만 더 광범위한 이해를 가진 모든 도메인이 Skill 개발의 후보입니다. 예: 기술 문서 작성, API 설계, 데이터베이스 스키마 설계 등.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="nav-buttons">
+                <a href="section-10.html" class="nav-button prev">← 이전: FAQ</a>
+                <a href="section-12.html" class="nav-button next">다음: Security Best Practices →</a>
+            </div>
+            <p style="color: #999; font-size: 0.9em;">
+                이 가이드는 Anthropic의 "Improving frontend design through Skills" 문서를 기반으로 작성되었습니다.<br>
+                최신 정보는 <a href="https://code.claude.com" style="color: var(--apple-blue);">code.claude.com</a>을 참고하세요.
+            </p>
+        </div>
+    </div>
+
+    <div class="back-to-top" id="backToTop">↑</div>
+
+    <script>
+        const backToTop = document.getElementById('backToTop');
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 300) {
+                backToTop.classList.add('show');
+            } else {
+                backToTop.classList.remove('show');
+            }
+        });
+        backToTop.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>

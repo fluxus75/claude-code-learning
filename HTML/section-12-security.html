@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Best Practices - Claude Code 가이드</title>
+    <link rel="stylesheet" href="common-styles.css">
+    <style>
+        /* Section-specific styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--apple-gradient-hero);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--apple-shadow-lg);
+            overflow: hidden;
+        }
+
+        .header p {
+            opacity: 0.95;
+            font-size: 1.05em;
+        }
+
+        .section h2 {
+            color: var(--apple-blue);
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--apple-blue);
+        }
+
+        .section h3 {
+            color: var(--apple-dark);
+        }
+
+        .description {
+            background: rgba(0, 122, 255, 0.05);
+            padding: var(--space-md);
+            border-left: 4px solid var(--apple-blue);
+            margin-bottom: var(--space-md);
+            border-radius: var(--radius-sm);
+            line-height: 1.7;
+        }
+
+        .list-content {
+            margin: var(--space-md) 0;
+            line-height: 2;
+        }
+
+        .list-content ul, .list-content ol {
+            margin-left: 20px;
+        }
+
+        .list-content li {
+            margin-bottom: 8px;
+        }
+
+        .vulnerability-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: var(--space-md);
+            margin: var(--space-md) 0;
+        }
+
+        .vulnerability-card {
+            background: var(--apple-gray);
+            padding: var(--space-md);
+            border-radius: var(--radius-md);
+            border-left: 4px solid var(--apple-red);
+        }
+
+        .vulnerability-title {
+            font-weight: 600;
+            color: var(--apple-red);
+            margin-bottom: var(--space-sm);
+            font-size: 1.1em;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-md);
+        }
+
+        .nav-button {
+            flex: 1;
+            padding: 12px 20px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: 600;
+            text-align: center;
+            transition: all var(--transition-normal);
+        }
+
+        .nav-button.prev {
+            background: var(--apple-gray);
+            color: var(--apple-text);
+        }
+
+        .nav-button.prev:hover {
+            background: #E8E8ED;
+            opacity: 1;
+        }
+
+        .nav-button.next {
+            background: var(--apple-blue);
+            color: white;
+        }
+
+        .nav-button.next:hover {
+            background: #0051D5;
+            transform: translateX(3px);
+            opacity: 1;
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--apple-blue);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: all var(--transition-normal);
+            z-index: 999;
+            font-size: 1.5em;
+            box-shadow: var(--apple-shadow-md);
+        }
+
+        .back-to-top.show {
+            opacity: 1;
+        }
+
+        .back-to-top:hover {
+            background: #0051D5;
+            transform: translateY(-5px);
+            box-shadow: var(--apple-shadow-lg);
+        }
+
+        @media (max-width: 768px) {
+            .vulnerability-grid {
+                grid-template-columns: 1fr;
+            }
+            .nav-buttons {
+                flex-direction: column;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                border-radius: 0;
+            }
+            .back-to-top {
+                display: none;
+            }
+            .nav-buttons {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔒 Security Best Practices</h1>
+            <p>Claude Code로 보안 취약점을 사전에 발견하고 해결하기</p>
+        </div>
+
+        <div class="breadcrumb">
+            <a href="index.html">📍 홈</a> > <strong>Security Best Practices</strong>
+        </div>
+
+        <div class="content">
+            <div class="section">
+                <div class="description">
+                    보안 취약점은 프로덕션 코드 내에 숨어 있다가 사용자가 문제를 겪거나, 보안 연구자가 알려주거나, 감사에서 발견됩니다.
+                    사후 패치에서 사전 예방으로 전환하여, 개발 중에 취약점을 찾고 수정하는 방법을 배워봅시다.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>❌ The Security Challenge</h2>
+                <p>대부분의 보안 분석은 반응적으로 이루어집니다:</p>
+
+                <div class="benefit-grid">
+                    <div class="benefit-item">
+                        <strong>⏰ 사후 발견</strong>
+                        개발 완료 후 코드를 스캔하고, 취약점 발견 후 패치하며, 다음 보안 검토에서 치명적 결함이 나오지 않기를 바랍니다.
+                    </div>
+                    <div class="benefit-item">
+                        <strong>🔍 전문성 요구</strong>
+                        공격 벡터 이해, 복잡한 인증 흐름 분석, 자동화 도구가 놓치는 미묘한 로직 결함 식별을 위해 깊은 보안 전문 지식이 필요합니다.
+                    </div>
+                    <div class="benefit-item">
+                        <strong>💰 비용과 시간</strong>
+                        전문 침투 테스트는 비용이 높고 분기별 또는 연간으로만 진행됩니다. 연간 테스트에서 발견된 취약점은 이미 수개월 또는 수년간 악용 가능했을 수 있습니다.
+                    </div>
+                    <div class="benefit-item">
+                        <strong>📊 False Positive</strong>
+                        자동화된 SAST 도구는 방대한 알림을 생성하며, 실제 취약점과 오탐을 구분하기 위해 수동 분류가 필요합니다.
+                    </div>
+                </div>
+
+                <div class="tip-box warning">
+                    <strong>⚠️ 반응적 접근의 문제</strong>
+                    <p>취약점이 프로덕션에 도달한 후 발견되면, 이미 데이터 유출, 시스템 침해, 또는 규정 위반이 발생했을 수 있습니다.</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🛡️ Common Security Vulnerabilities</h2>
+                <p>Claude Code가 자동으로 식별하고 수정할 수 있는 주요 보안 취약점:</p>
+
+                <div class="vulnerability-grid">
+                    <div class="vulnerability-card">
+                        <div class="vulnerability-title">💉 SQL Injection</div>
+                        <p><strong>문제:</strong> 사용자 입력을 SQL 쿼리에 직접 연결</p>
+                        <div class="code-block"><code>// ❌ Vulnerable
+const query = `SELECT * FROM users
+WHERE email = '${userEmail}'`;</code></div>
+                        <p><strong>해결:</strong> Parameterized queries 사용</p>
+                        <div class="code-block"><code>// ✅ Safe
+const query = 'SELECT * FROM users
+WHERE email = ?';
+db.execute(query, [userEmail]);</code></div>
+                    </div>
+
+                    <div class="vulnerability-card">
+                        <div class="vulnerability-title">🔓 XSS (Cross-Site Scripting)</div>
+                        <p><strong>문제:</strong> 사용자 입력을 HTML에 직접 삽입</p>
+                        <div class="code-block"><code>// ❌ Vulnerable
+document.innerHTML =
+  `<div>${userComment}</div>`;</code></div>
+                        <p><strong>해결:</strong> 출력 시 escape 처리</p>
+                        <div class="code-block"><code>// ✅ Safe
+const div = document.createElement('div');
+div.textContent = userComment;
+// or use DOMPurify.sanitize()</code></div>
+                    </div>
+
+                    <div class="vulnerability-card">
+                        <div class="vulnerability-title">🔑 Hardcoded Secrets</div>
+                        <p><strong>문제:</strong> API 키, 비밀번호 하드코딩</p>
+                        <div class="code-block"><code>// ❌ Vulnerable
+const apiKey =
+  'sk-proj-abc123...';</code></div>
+                        <p><strong>해결:</strong> 환경 변수 사용</p>
+                        <div class="code-block"><code>// ✅ Safe
+const apiKey =
+  process.env.API_KEY;</code></div>
+                    </div>
+
+                    <div class="vulnerability-card">
+                        <div class="vulnerability-title">🚪 Missing Authorization</div>
+                        <p><strong>문제:</strong> 권한 검사 누락</p>
+                        <div class="code-block"><code>// ❌ Vulnerable
+app.get('/admin/users', (req, res) => {
+  return db.getAllUsers();
+});</code></div>
+                        <p><strong>해결:</strong> 권한 미들웨어 추가</p>
+                        <div class="code-block"><code>// ✅ Safe
+app.get('/admin/users',
+  requireAdmin,
+  (req, res) => {
+    return db.getAllUsers();
+});</code></div>
+                    </div>
+
+                    <div class="vulnerability-card">
+                        <div class="vulnerability-title">🔐 Weak Cryptography</div>
+                        <p><strong>문제:</strong> 약한 암호화 알고리즘 사용</p>
+                        <div class="code-block"><code>// ❌ Vulnerable
+crypto.createHash('md5')
+  .update(password);</code></div>
+                        <p><strong>해결:</strong> 강력한 해시 사용</p>
+                        <div class="code-block"><code>// ✅ Safe
+bcrypt.hash(password, 10);</code></div>
+                    </div>
+
+                    <div class="vulnerability-card">
+                        <div class="vulnerability-title">📂 Path Traversal</div>
+                        <p><strong>문제:</strong> 파일 경로 검증 없음</p>
+                        <div class="code-block"><code>// ❌ Vulnerable
+app.get('/download', (req, res) => {
+  res.sendFile(req.query.file);
+});</code></div>
+                        <p><strong>해결:</strong> 경로 검증 및 제한</p>
+                        <div class="code-block"><code>// ✅ Safe
+const safePath = path.join(
+  __dirname, 'uploads',
+  path.basename(req.query.file)
+);
+if (safePath.startsWith(...)) {
+  res.sendFile(safePath);
+}</code></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🤖 Collaborative Security with Claude Code</h2>
+                <p>Claude Code를 사용하여 개발 중 보안 문제를 분석하고 해결할 수 있습니다.</p>
+
+                <h3>Two Approaches</h3>
+                <div class="benefit-grid">
+                    <div class="benefit-item">
+                        <strong>🌐 Claude.ai (Web)</strong>
+                        <ul>
+                            <li>무료 웹 인터페이스</li>
+                            <li>코드 스니펫 붙여넣기</li>
+                            <li>즉각적인 보안 가이드</li>
+                            <li>새 기능의 위협 모델링</li>
+                            <li>빠른 질문/답변</li>
+                        </ul>
+                    </div>
+                    <div class="benefit-item">
+                        <strong>💻 Claude Code (CLI)</strong>
+                        <ul>
+                            <li>개발 환경 통합</li>
+                            <li>전체 코드베이스 분석</li>
+                            <li>취약점 패턴 식별</li>
+                            <li>포괄적 수정 구현</li>
+                            <li>/security-review 명령</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🚀 Using Claude Code for Security</h2>
+
+                <h3>Installation</h3>
+                <div class="code-block"><code>npm install -g @anthropic-ai/claude-code</code></div>
+
+                <h3>Launch in your project</h3>
+                <div class="code-block"><code>claude</code></div>
+
+                <h3>Run Security Review</h3>
+                <div class="code-block"><code>/security-review</code></div>
+
+                <div class="tip-box success">
+                    <strong>✅ What /security-review does</strong>
+                    <p>Claude Code가 코드베이스를 체계적으로 검사합니다:</p>
+                    <ul>
+                        <li>SQL injection 위험 (데이터베이스 쿼리, ORM 구현)</li>
+                        <li>XSS 취약점 (템플릿 렌더링, 사용자 입력 처리)</li>
+                        <li>인증/인가 결함 (권한 검사 누락, 약한 세션 관리)</li>
+                        <li>안전하지 않은 데이터 처리 (불충분한 암호화, 노출된 시크릿, 민감 데이터 로깅)</li>
+                        <li>의존성 취약점 (서드파티 패키지 및 라이브러리)</li>
+                    </ul>
+                </div>
+
+                <h3>Example Output</h3>
+                <div class="example-box">
+                    <div class="example-title">🔍 Security Review Results</div>
+                    <div class="code-block"><code>🔍 Security Review Complete
+
+Found 3 vulnerabilities:
+
+❌ CRITICAL: SQL Injection
+   File: src/api/users.js:42
+   Issue: User input concatenated directly into SQL query
+   Fix: Use parameterized queries
+
+⚠️  HIGH: Hardcoded API Key
+   File: src/config/api.js:12
+   Issue: API key hardcoded in source
+   Fix: Move to environment variables
+
+⚠️  MEDIUM: Missing CSRF Protection
+   File: src/routes/payment.js:28
+   Issue: State-changing endpoint lacks CSRF token
+   Fix: Add CSRF middleware
+
+Run "/fix-security" to automatically apply fixes.</code></div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>📋 CLAUDE.md Security Rules</h2>
+                <p>프로젝트의 CLAUDE.md에 보안 정책을 추가하여 Claude가 항상 보안 모범 사례를 따르도록 합니다.</p>
+
+                <div class="example-box">
+                    <div class="example-title">📄 CLAUDE.md 예시</div>
+                    <div class="code-block"><code># Security Policy
+
+## Absolute Prohibitions
+- ❌ NEVER hardcode API keys, passwords, or secrets
+- ❌ NEVER concatenate user input into SQL queries
+- ❌ NEVER use MD5 or SHA1 for password hashing
+- ❌ NEVER disable CSRF protection
+- ❌ NEVER log sensitive data (passwords, tokens, PII)
+
+## Required Practices
+- ✅ ALL secrets must use environment variables
+- ✅ ALL database queries must use parameterized statements
+- ✅ ALL user input must be validated and sanitized
+- ✅ ALL passwords must use bcrypt (cost factor 10+)
+- ✅ ALL file uploads must validate file type and size
+- ✅ ALL API endpoints must check authorization
+
+## Authentication Rules
+- Use JWT with RS256 (not HS256)
+- Token expiration: 15 minutes (access), 7 days (refresh)
+- Store tokens in httpOnly cookies (not localStorage)
+- Implement rate limiting on auth endpoints
+
+## Data Handling
+- Encrypt sensitive data at rest (AES-256)
+- Use HTTPS for all API communication
+- Sanitize all output to prevent XSS
+- Implement proper CORS policies</code></div>
+                </div>
+
+                <div class="tip-box">
+                    <strong>💡 How it works</strong>
+                    <p>Claude Code가 코드를 작성할 때마다 CLAUDE.md의 보안 정책을 자동으로 참조하여, 취약한 패턴을 피하고 안전한 코드를 생성합니다.</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🔗 Hooks for Security Automation</h2>
+                <p>Hooks를 사용하여 보안 검사를 자동화할 수 있습니다.</p>
+
+                <h3>Example 1: Auto Security Check on Edit</h3>
+                <div class="example-box">
+                    <div class="example-title">📋 config.json</div>
+                    <div class="code-block"><code>{
+  "hooks": {
+    "tool_call": {
+      "Edit": "npm run security-check -- {file_path}"
+    }
+  }
+}</code></div>
+                </div>
+                <p>Claude가 파일을 수정할 때마다 자동으로 보안 검사를 실행합니다.</p>
+
+                <h3>Example 2: Pre-Commit Security Scan</h3>
+                <div class="example-box">
+                    <div class="example-title">📋 config.json</div>
+                    <div class="code-block"><code>{
+  "hooks": {
+    "tool_call": {
+      "Bash": {
+        "when": "command includes 'git commit'",
+        "run": "npm run security-scan && npm audit"
+      }
+    }
+  }
+}</code></div>
+                </div>
+                <p>커밋 전에 보안 스캔과 의존성 감사를 자동으로 실행합니다.</p>
+
+                <h3>Example 3: Secret Detection</h3>
+                <div class="example-box">
+                    <div class="example-title">📋 config.json</div>
+                    <div class="code-block"><code>{
+  "hooks": {
+    "user_prompt_submit": "detect-secrets scan --baseline .secrets.baseline"
+  }
+}</code></div>
+                </div>
+                <p>모든 요청 전에 하드코딩된 시크릿을 자동으로 감지합니다.</p>
+            </div>
+
+            <div class="section">
+                <h2>✅ Security Checklist</h2>
+                <p>코드 리뷰 및 배포 전 필수 확인사항:</p>
+
+                <div class="list-content">
+                    <h3>Authentication & Authorization</h3>
+                    <ul>
+                        <li>✅ 모든 엔드포인트에 인증 검사가 있는가?</li>
+                        <li>✅ 권한 검사가 누락된 경로는 없는가?</li>
+                        <li>✅ 세션 타임아웃이 적절하게 설정되었는가?</li>
+                        <li>✅ 비밀번호 정책이 강력한가? (최소 길이, 복잡도)</li>
+                    </ul>
+
+                    <h3>Input Validation</h3>
+                    <ul>
+                        <li>✅ 모든 사용자 입력이 검증되는가?</li>
+                        <li>✅ SQL 쿼리가 매개변수화되었는가?</li>
+                        <li>✅ 파일 업로드 시 타입 및 크기 검증이 있는가?</li>
+                        <li>✅ XSS 방지를 위해 출력이 escape되는가?</li>
+                    </ul>
+
+                    <h3>Secrets Management</h3>
+                    <ul>
+                        <li>✅ 하드코딩된 시크릿이 없는가?</li>
+                        <li>✅ .env 파일이 .gitignore에 있는가?</li>
+                        <li>✅ 환경 변수가 프로덕션에서 안전하게 관리되는가?</li>
+                        <li>✅ 로그에 민감한 데이터가 출력되지 않는가?</li>
+                    </ul>
+
+                    <h3>Cryptography</h3>
+                    <ul>
+                        <li>✅ 비밀번호가 bcrypt/argon2로 해시되는가?</li>
+                        <li>✅ HTTPS가 모든 통신에 사용되는가?</li>
+                        <li>✅ 민감한 데이터가 암호화되어 저장되는가?</li>
+                        <li>✅ 약한 암호화 알고리즘 (MD5, SHA1)을 사용하지 않는가?</li>
+                    </ul>
+
+                    <h3>Dependencies</h3>
+                    <ul>
+                        <li>✅ npm audit 또는 yarn audit 실행했는가?</li>
+                        <li>✅ 알려진 취약점이 있는 의존성이 없는가?</li>
+                        <li>✅ 의존성이 최신 버전으로 업데이트되었는가?</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🎯 Real-World Example</h2>
+                <p>Claude Code를 사용한 보안 취약점 수정 전체 프로세스:</p>
+
+                <div class="example-box">
+                    <div class="example-title">💬 User Request</div>
+                    <div class="code-block"><code>"Run a security review on the authentication module"</code></div>
+                </div>
+
+                <div class="example-box">
+                    <div class="example-title">🤖 Claude Code Process</div>
+                    <div class="code-block"><code>1. Scanning src/auth/ directory...
+2. Found 5 files to analyze
+
+Vulnerabilities found:
+
+❌ src/auth/login.js:24
+   SQL Injection: User email concatenated into query
+
+❌ src/auth/password.js:18
+   Weak hash: Using SHA256 instead of bcrypt
+
+⚠️  src/auth/session.js:42
+   Session timeout too long (30 days)
+
+3. Generating fixes...
+4. Applying parameterized queries to login.js
+5. Replacing SHA256 with bcrypt in password.js
+6. Updating session timeout to 7 days
+7. Running tests...
+8. All tests passed ✅
+
+Security issues resolved!</code></div>
+                </div>
+
+                <div class="tip-box success">
+                    <strong>✅ Result</strong>
+                    <p>Claude Code가 3개의 보안 취약점을 자동으로 식별하고 수정했으며, 모든 테스트가 통과했습니다.</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>❓ FAQ</h2>
+
+                <div class="faq-item">
+                    <div class="faq-question">Q: /security-review는 얼마나 자주 실행해야 하나요?</div>
+                    <div class="faq-answer">
+                        <p>이상적으로는 매 커밋 전에 실행하는 것이 좋습니다. Hooks를 사용하여 자동화하거나, 최소한 PR 생성 전에 실행하세요.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">Q: Claude Code가 모든 보안 취약점을 찾을 수 있나요?</div>
+                    <div class="faq-answer">
+                        <p>아니요. Claude Code는 많은 일반적인 취약점을 찾을 수 있지만, 복잡한 비즈니스 로직 결함이나 아키텍처 수준의 문제는 여전히 전문가의 검토가 필요합니다. 다층 보안 접근 방식을 사용하세요.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">Q: CLAUDE.md의 보안 규칙이 항상 적용되나요?</div>
+                    <div class="faq-answer">
+                        <p>네. Claude Code는 코드를 작성할 때마다 CLAUDE.md를 참조합니다. 하지만 생성된 코드는 항상 검토하고 테스트해야 합니다.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">Q: 기존 코드베이스의 보안을 개선하려면 어디서 시작해야 하나요?</div>
+                    <div class="faq-answer">
+                        <p>다음 순서를 권장합니다:</p>
+                        <ol>
+                            <li>CLAUDE.md에 보안 정책 추가</li>
+                            <li>/security-review 실행하여 취약점 식별</li>
+                            <li>CRITICAL 및 HIGH 우선순위 이슈부터 수정</li>
+                            <li>Hooks를 설정하여 향후 취약점 예방</li>
+                            <li>정기적으로 npm audit 및 의존성 업데이트</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🎓 Key Takeaways</h2>
+                <div class="tip-box success">
+                    <strong>✅ Proactive vs Reactive</strong>
+                    <ul>
+                        <li>사후 패치에서 사전 예방으로 전환</li>
+                        <li>개발 중에 취약점을 발견하고 수정</li>
+                        <li>/security-review를 커밋 전에 실행</li>
+                    </ul>
+                </div>
+
+                <div class="tip-box">
+                    <strong>🛠️ Automation</strong>
+                    <ul>
+                        <li>CLAUDE.md로 보안 정책 명시</li>
+                        <li>Hooks로 자동 보안 검사</li>
+                        <li>CI/CD 파이프라인에 통합</li>
+                    </ul>
+                </div>
+
+                <div class="tip-box warning">
+                    <strong>⚠️ Layered Security</strong>
+                    <ul>
+                        <li>Claude Code는 보안 도구 중 하나일 뿐</li>
+                        <li>전문가 검토, 침투 테스트, 감사 계속 수행</li>
+                        <li>보안은 지속적인 프로세스</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="nav-buttons">
+                <a href="section-11.html" class="nav-button prev">← 이전: Frontend Design</a>
+                <a href="index.html" class="nav-button next">목차로 돌아가기 →</a>
+            </div>
+            <p style="color: #999; font-size: 0.9em;">
+                이 가이드는 Anthropic의 "Identifying security vulnerabilities in your code" 문서를 기반으로 작성되었습니다.<br>
+                최신 정보는 <a href="https://code.claude.com" style="color: var(--apple-blue);">code.claude.com</a>을 참고하세요.
+            </p>
+        </div>
+    </div>
+
+    <div class="back-to-top" id="backToTop">↑</div>
+
+    <script>
+        const backToTop = document.getElementById('backToTop');
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 300) {
+                backToTop.classList.add('show');
+            } else {
+                backToTop.classList.remove('show');
+            }
+        });
+        backToTop.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>

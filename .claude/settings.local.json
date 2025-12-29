@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir:*)",
+      "Bash(ls:*)",
+      "Bash(python update_styles.py:*)",
+      "Bash(for file in section-04.html section-05.html section-06.html section-07.html section-08.html section-09.html section-10.html)",
+      "Bash(do sed -i 's/        }        }/        }/g' \"$file\")",
+      "Bash(done)"
+    ]
+  }
+}

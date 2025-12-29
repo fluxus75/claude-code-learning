@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>설치 및 시작 - Claude Code 가이드</title>
+    <link rel="stylesheet" href="common-styles.css">
+    <style>
+        /* Section-specific styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--apple-gradient-hero);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--apple-shadow-lg);
+            overflow: hidden;
+        }
+
+        .header p {
+            opacity: 0.95;
+            font-size: 1.05em;
+        }
+
+        .section h2 {
+            color: var(--apple-blue);
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--apple-blue);
+        }
+
+        .section h3 {
+            color: var(--apple-dark);
+        }
+
+        .description {
+            background: rgba(0, 122, 255, 0.05);
+            padding: var(--space-md);
+            border-left: 4px solid var(--apple-blue);
+            margin-bottom: var(--space-md);
+            border-radius: var(--radius-sm);
+            line-height: 1.7;
+        }
+
+        .comparison-table th {
+            background: var(--apple-gradient-primary);
+        }
+
+        .list-content {
+            margin: var(--space-md) 0;
+            line-height: 2;
+        }
+
+        .list-content ul, .list-content ol {
+            margin-left: 20px;
+        }
+
+        .list-content li {
+            margin-bottom: 8px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-md);
+        }
+
+        .nav-button {
+            flex: 1;
+            padding: 12px 20px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: 600;
+            text-align: center;
+            transition: all var(--transition-normal);
+        }
+
+        .nav-button.prev {
+            background: var(--apple-gray);
+            color: var(--apple-text);
+        }
+
+        .nav-button.prev:hover {
+            background: #E8E8ED;
+            opacity: 1;
+        }
+
+        .nav-button.next {
+            background: var(--apple-blue);
+            color: white;
+        }
+
+        .nav-button.next:hover {
+            background: #0051D5;
+            transform: translateX(3px);
+            opacity: 1;
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--apple-blue);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: all var(--transition-normal);
+            z-index: 999;
+            font-size: 1.5em;
+            box-shadow: var(--apple-shadow-md);
+        }
+
+        .back-to-top.show {
+            opacity: 1;
+        }
+
+        .back-to-top:hover {
+            background: #0051D5;
+            transform: translateY(-5px);
+            box-shadow: var(--apple-shadow-lg);
+        }
+
+        @media (max-width: 768px) {
+            .nav-buttons {
+                flex-direction: column;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                border-radius: 0;
+            }
+            .back-to-top {
+                display: none;
+            }
+            .nav-buttons {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>2️⃣ 설치 및 시작</h1>
+            <p>5분 안에 Claude Code를 설치하고 첫 프로젝트를 실행하기</p>
+        </div>
+
+        <div class="breadcrumb">
+            <a href="index.html">📍 홈</a> > <strong>설치 및 시작</strong>
+        </div>
+
+        <div class="content">
+            <div class="section">
+                <div class="description">
+                    Claude Code는 npm을 통해 간단하게 설치할 수 있습니다. 이 섹션에서는 설치부터 첫 실행까지 단계적으로 안내합니다.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>📦 설치 방법</h2>
+                <p>Claude Code를 설치하는 두 가지 방법이 있습니다.</p>
+
+                <h3>방법 1: npm 설치 (권장)</h3>
+                <div class="code-block"><code>npm install -g @anthropic-ai/claude-code</code></div>
+                <p>이 명령어는 Claude Code를 전역으로 설치합니다. 이제 어디서나 `claude` 명령어를 사용할 수 있습니다.</p>
+
+                <h3>방법 2: Shell Script 설치</h3>
+                <div class="code-block"><code>curl -fsSL https://claude.ai/install.sh | bash</code></div>
+                <p>macOS 또는 Linux에서 간편하게 설치할 수 있는 방법입니다.</p>
+
+                <h3>2단계: API 키 설정</h3>
+                <p>Claude Code를 사용하려면 Anthropic API 키가 필요합니다.</p>
+                <div class="list-content">
+                    <ol>
+                        <li><a href="https://console.anthropic.com" style="color: #667eea;">console.anthropic.com</a>에서 API 키를 생성합니다</li>
+                        <li>환경 변수를 설정합니다:</li>
+                    </ol>
+                </div>
+                <div class="code-block"><code># macOS/Linux
+export ANTHROPIC_API_KEY="your-api-key-here"
+
+# Windows (PowerShell)
+$env:ANTHROPIC_API_KEY="your-api-key-here"
+
+# Windows (Command Prompt)
+set ANTHROPIC_API_KEY=your-api-key-here</code></div>
+
+                <h3>3단계: 설치 확인</h3>
+                <div class="code-block"><code>claude --version</code></div>
+                <p>설치가 완료되면 버전 번호가 출력됩니다.</p>
+            </div>
+
+            <div class="section">
+                <h2>🚀 첫 실행</h2>
+
+                <h3>프로젝트 디렉토리에서 실행</h3>
+                <div class="code-block"><code>cd /path/to/your/project
+claude</code></div>
+                <p>Claude Code가 프로젝트 구조를 분석하고 대화를 시작합니다. 이제 자연스러운 한국어로 작업을 요청할 수 있습니다.</p>
+
+                <h3>첫 요청 예시</h3>
+                <div class="example-box">
+                    <div class="example-title">💬 당신의 요청</div>
+                    <div class="code-block"><code>버그를 수정해줄 수 있어? 사용자 로그인할 때 "Cannot read property" 에러가 나.</code></div>
+                </div>
+
+                <p>Claude Code는 자동으로 프로젝트를 분석하고 문제를 찾아 수정합니다.</p>
+            </div>
+
+            <div class="section">
+                <h2>🔧 /init 명령어로 CLAUDE.md 생성</h2>
+                <p>Claude Code는 프로젝트를 더 잘 이해하기 위해 CLAUDE.md 파일을 사용합니다. /init 명령어로 자동 생성할 수 있습니다.</p>
+
+                <h3>자동 생성</h3>
+                <div class="code-block"><code>claude
+/init</code></div>
+                <p>Claude Code가 자동으로 CLAUDE.md 파일을 생성합니다. 파일에는 다음 정보가 포함됩니다:</p>
+                <div class="list-content">
+                    <ul>
+                        <li>프로젝트 개요</li>
+                        <li>디렉토리 구조</li>
+                        <li>기술 스택</li>
+                        <li>주요 파일 설명</li>
+                        <li>코딩 규칙</li>
+                        <li>테스트 방법</li>
+                        <li>배포 프로세스</li>
+                    </ul>
+                </div>
+
+                <h3>생성된 CLAUDE.md 수정</h3>
+                <p>자동으로 생성된 CLAUDE.md를 검토하고 필요에 따라 수정합니다:</p>
+                <div class="list-content">
+                    <ul>
+                        <li>부정확한 정보 수정</li>
+                        <li>중요한 정보 추가 (보안 규칙, 특수 요구사항 등)</li>
+                        <li>팀이 따라야 할 규칙 명확히</li>
+                    </ul>
+                </div>
+
+                <div class="tip-box">
+                    <strong>💡 팁</strong>
+                    CLAUDE.md는 Claude Code가 당신의 프로젝트를 이해하는 "명령서"입니다. 자세할수록 Claude Code의 작업이 정확해집니다.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🔒 --sandbox 옵션</h2>
+                <p>--sandbox 옵션을 사용하면 Claude Code가 실제 변경을 하기 전에 검토하도록 합니다.</p>
+
+                <h3>Sandbox 모드 실행</h3>
+                <div class="code-block"><code>claude --sandbox</code></div>
+                <p>이 모드에서 Claude Code는 다음과 같이 작동합니다:</p>
+                <div class="list-content">
+                    <ul>
+                        <li>변경 계획을 먼저 제시합니다</li>
+                        <li>각 변경 전에 사용자의 승인을 요청합니다</li>
+                        <li>도구 사용 (파일 수정, 명령 실행) 전에 미리 확인합니다</li>
+                        <li>위험한 작업(파일 삭제 등)에서 특히 신중합니다</li>
+                    </ul>
+                </div>
+
+                <h3>사용 시기</h3>
+                <div class="list-content">
+                    <ul>
+                        <li>프로덕션 환경에서 작업할 때</li>
+                        <li>Claude Code를 처음 사용해볼 때</li>
+                        <li>중요한 파일을 수정할 때</li>
+                        <li>팀 프로젝트에서 변경사항을 검토받을 때</li>
+                    </ul>
+                </div>
+
+                <div class="example-box">
+                    <div class="example-title">❌ 나쁜 예시 (위험함)</div>
+                    <div class="code-block"><code># 프로덕션 코드를 검토 없이 수정
+claude
+기능을 완전히 변경해줄래?</code></div>
+                </div>
+
+                <div class="example-box">
+                    <div class="example-title">✅ 좋은 예시 (안전함)</div>
+                    <div class="code-block"><code># 먼저 변경사항을 검토한 후 실행
+claude --sandbox
+기능을 완전히 변경해줄래?
+
+# 각 단계에서 승인 후 계속 진행</code></div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>⚙️ 초기 설정</h2>
+
+                <h3>설정 파일 위치</h3>
+                <p>Claude Code 설정은 프로젝트 루트의 .claude/settings.json에 저장됩니다:</p>
+                <div class="code-block"><code>.claude/
+├── settings.json
+└── history/
+    └── 대화 기록</code></div>
+
+                <h3>기본 설정 옵션</h3>
+                <div class="example-box">
+                    <div class="example-title">📋 설정 파일 예시</div>
+                    <div class="code-block"><code>{
+  "language": "ko",
+  "modelId": "claude-opus-4-5-20251101",
+  "sandbox": false,
+  "autoApprove": false,
+  "maxFileSize": 50000,
+  "contextLength": "auto",
+  "autoSave": true,
+  "keepHistory": true
+}</code></div>
+                </div>
+
+                <h3>주요 설정 설명</h3>
+                <div class="list-content">
+                    <ul>
+                        <li><strong>language:</strong> 사용할 언어 (ko = 한국어)</li>
+                        <li><strong>modelId:</strong> 사용할 Claude 모델</li>
+                        <li><strong>sandbox:</strong> Sandbox 모드 기본값</li>
+                        <li><strong>autoApprove:</strong> 작은 변경사항 자동 승인 (프로젝트에 맞게 설정)</li>
+                        <li><strong>maxFileSize:</strong> 최대 파일 크기 (바이트)</li>
+                        <li><strong>contextLength:</strong> 컨텍스트 윈도우 관리</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>✅ 문제 해결</h2>
+
+                <h3>설치 후 명령어를 찾을 수 없음</h3>
+                <div class="list-content">
+                    <ul>
+                        <li>npm 재설치: `npm install -g @anthropic-ai/claude-code`</li>
+                        <li>npm 경로 확인: `npm config get prefix`</li>
+                        <li>PATH 환경 변수에 npm 경로 추가</li>
+                    </ul>
+                </div>
+
+                <h3>API 키 오류</h3>
+                <div class="list-content">
+                    <ul>
+                        <li>API 키가 올바르게 설정되었는지 확인</li>
+                        <li>환경 변수를 재로드 (터미널 재시작)</li>
+                        <li>키가 만료되지 않았는지 확인</li>
+                    </ul>
+                </div>
+
+                <h3>프로젝트 인식 안 됨</h3>
+                <p>Claude Code는 다음 파일들로 프로젝트를 인식합니다:</p>
+                <div class="list-content">
+                    <ul>
+                        <li>package.json (JavaScript/Node.js)</li>
+                        <li>requirements.txt, setup.py (Python)</li>
+                        <li>Gemfile (Ruby)</li>
+                        <li>go.mod (Go)</li>
+                        <li>.git (Git 저장소)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🎓 다음 단계</h2>
+                <p>이제 Claude Code가 설치되었습니다. 다음은 핵심 개념을 배워봅시다:</p>
+                <div class="tip-box">
+                    <strong>👉 다음 섹션 "핵심 개념 5가지"로 진행하세요</strong>
+                    Claude Code를 효과적으로 사용하기 위한 5가지 핵심 개념을 배울 수 있습니다.
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="nav-buttons">
+                <a href="section-01.html" class="nav-button prev">← 이전: Claude Code란?</a>
+                <a href="section-03.html" class="nav-button next">다음: 핵심 개념 5가지 →</a>
+            </div>
+            <p style="color: #999; font-size: 0.9em;">
+                이 가이드는 Anthropic Claude Code 공식 문서를 기반으로 작성되었습니다.<br>
+                최신 정보는 <a href="https://code.claude.com" style="color: #667eea;">code.claude.com</a>을 참고하세요.
+            </p>
+        </div>
+    </div>
+
+    <div class="back-to-top" id="backToTop">↑</div>
+
+    <script>
+        const backToTop = document.getElementById('backToTop');
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 300) {
+                backToTop.classList.add('show');
+            } else {
+                backToTop.classList.remove('show');
+            }
+        });
+        backToTop.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>

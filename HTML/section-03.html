@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>핵심 개념 5가지 - Claude Code 가이드</title>
+    <link rel="stylesheet" href="common-styles.css">
+    <style>
+        /* Section-specific styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--apple-gradient-hero);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--apple-shadow-lg);
+            overflow: hidden;
+        }
+
+        .header p {
+            opacity: 0.95;
+            font-size: 1.05em;
+        }
+
+        .section h2 {
+            color: var(--apple-blue);
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--apple-blue);
+        }
+
+        .section h3 {
+            color: var(--apple-dark);
+        }
+
+        .description {
+            background: rgba(0, 122, 255, 0.05);
+            padding: var(--space-md);
+            border-left: 4px solid var(--apple-blue);
+            margin-bottom: var(--space-md);
+            border-radius: var(--radius-sm);
+            line-height: 1.7;
+        }
+
+        .comparison-table th {
+            background: var(--apple-gradient-primary);
+        }
+
+        .list-content {
+            margin: var(--space-md) 0;
+            line-height: 2;
+        }
+
+        .list-content ul, .list-content ol {
+            margin-left: 20px;
+        }
+
+        .list-content li {
+            margin-bottom: 8px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-md);
+        }
+
+        .nav-button {
+            flex: 1;
+            padding: 12px 20px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: 600;
+            text-align: center;
+            transition: all var(--transition-normal);
+        }
+
+        .nav-button.prev {
+            background: var(--apple-gray);
+            color: var(--apple-text);
+        }
+
+        .nav-button.prev:hover {
+            background: #E8E8ED;
+            opacity: 1;
+        }
+
+        .nav-button.next {
+            background: var(--apple-blue);
+            color: white;
+        }
+
+        .nav-button.next:hover {
+            background: #0051D5;
+            transform: translateX(3px);
+            opacity: 1;
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--apple-blue);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: all var(--transition-normal);
+            z-index: 999;
+            font-size: 1.5em;
+            box-shadow: var(--apple-shadow-md);
+        }
+
+        .back-to-top.show {
+            opacity: 1;
+        }
+
+        .back-to-top:hover {
+            background: #0051D5;
+            transform: translateY(-5px);
+            box-shadow: var(--apple-shadow-lg);
+        }
+
+        @media (max-width: 768px) {
+            .nav-buttons {
+                flex-direction: column;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                border-radius: 0;
+            }
+            .back-to-top {
+                display: none;
+            }
+            .nav-buttons {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>3️⃣ 핵심 개념 5가지</h1>
+            <p>Claude Code를 마스터하기 위한 필수 개념 이해하기</p>
+        </div>
+
+        <div class="breadcrumb">
+            <a href="index.html">📍 홈</a> > <strong>핵심 개념 5가지</strong>
+        </div>
+
+        <div class="content">
+            <div class="section">
+                <div class="description">
+                    Claude Code를 제대로 사용하려면 5가지 핵심 개념을 이해해야 합니다. 이러한 개념들은 AI와 효과적으로 협업하는 데 필수적입니다.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>1️⃣ Context Engineering (컨텍스트 엔지니어링)</h2>
+                <p>Claude Code가 더 나은 결과를 내도록 필요한 정보를 효과적으로 제공하는 것입니다.</p>
+
+                <h3>개념 설명</h3>
+                <p>컨텍스트 엔지니어링은 Claude Code에게 "충분한 정보"를 제공하는 것입니다. 더 많은 정보를 제공할수록, Claude Code는 더 정확한 결정을 내립니다.</p>
+
+                <div class="example-box">
+                    <div class="example-title">❌ 나쁜 예시 (정보 부족)</div>
+                    <div class="code-block"><code>claude
+버그를 수정해줄 수 있어?</code></div>
+                </div>
+
+                <div class="example-box">
+                    <div class="example-title">✅ 좋은 예시 (충분한 정보)</div>
+                    <div class="code-block"><code>claude
+사용자가 로그인할 때 "Cannot read property 'id' of undefined" 에러가 발생해.
+에러는 src/api/auth.js:82에서 발생하고,
+비밀번호가 맞을 때도 틀릴 때도 같은 에러가 나.
+데이터베이스에서 사용자를 못 찾으면 null을 반환하는데,
+그 경우를 처리하지 않는 것 같아.
+적절한 에러 메시지를 반환하도록 수정해줄 수 있어?</code></div>
+                </div>
+
+                <h3>컨텍스트 엔지니어링 팁</h3>
+                <div class="list-content">
+                    <ul>
+                        <li><strong>구체적인 파일 경로 제시:</strong> src/api/auth.js 같이 정확한 위치 알려주기</li>
+                        <li><strong>에러 메시지 포함:</strong> 전체 스택 트레이스 제공</li>
+                        <li><strong>배경 설명:</strong> 왜 이 작업을 하는지 설명</li>
+                        <li><strong>제약 조건 명시:</strong> 기술 스택, 버전, 성능 요구사항 등</li>
+                        <li><strong>기존 코드 참조:</strong> 비슷한 구현이 있으면 참고하도록 안내</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>2️⃣ Task Decomposition (작업 분해)</h2>
+                <p>큰 작업을 작은 단계로 나누어 해결하는 능력입니다.</p>
+
+                <h3>개념 설명</h3>
+                <p>Claude Code는 큰 작업을 자동으로 작은 단계들로 나눕니다. 당신이 원하는 것을 명확히 하면, Claude Code가 필요한 모든 단계를 수행합니다.</p>
+
+                <div class="example-box">
+                    <div class="example-title">❌ 나쁜 예시 (너무 모호함)</div>
+                    <div class="code-block"><code>claude
+API를 만들어줄래?</code></div>
+                </div>
+
+                <div class="example-box">
+                    <div class="example-title">✅ 좋은 예시 (명확한 분해)</div>
+                    <div class="code-block"><code>claude
+사용자 관리 API를 만들어줄래? 요구사항:
+1. POST /api/users - 새 사용자 생성
+2. GET /api/users/:id - 사용자 조회
+3. PUT /api/users/:id - 사용자 정보 수정
+4. DELETE /api/users/:id - 사용자 삭제
+
+데이터는 MongoDB에 저장하고,
+JWT 인증을 사용해야 하고,
+각 엔드포인트의 테스트도 작성해줄래?</code></div>
+                </div>
+
+                <h3>작업 분해 팁</h3>
+                <div class="list-content">
+                    <ul>
+                        <li><strong>단계별 목록화:</strong> 1, 2, 3 형식으로 명확히</li>
+                        <li><strong>테스트 포함:</strong> 각 단계마다 테스트를 작성하도록 요청</li>
+                        <li><strong>우선순위 지정:</strong> 먼저 할 일과 나중에 할 일 구분</li>
+                        <li><strong>성공 기준 명시:</strong> 언제 완료되는지 정의</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>3️⃣ Review-Approve Workflow (검토-승인 워크플로우)</h2>
+                <p>Claude Code의 작업을 검토한 후 승인하는 워크플로우입니다.</p>
+
+                <h3>개념 설명</h3>
+                <p>완전히 자동화된 도구가 아니라, 당신과 협력하는 도구입니다. Claude Code가 제안한 변경사항을 검토하고 승인하는 과정이 중요합니다.</p>
+
+                <div class="example-box">
+                    <div class="example-title">❌ 나쁜 예시 (검토 없음)</div>
+                    <div class="code-block"><code>claude
+전체 코드베이스를 리팩토링해줄래?
+
+# 결과를 확인하지 않고 바로 커밋
+git add .
+git commit -m "Refactor"</code></div>
+                </div>
+
+                <div class="example-box">
+                    <div class="example-title">✅ 좋은 예시 (검토 후 승인)</div>
+                    <div class="code-block"><code>claude --sandbox
+전체 코드베이스를 리팩토링해줄래?
+
+# 1. Claude Code가 변경 계획을 제시
+# 2. 당신이 각 단계를 검토하고 승인
+# 3. 최종 결과를 코드에서 확인
+git diff
+# 4. 승인 후 커밋
+git add .
+git commit -m "Refactor: improved code quality"</code></div>
+                </div>
+
+                <h3>검토 팁</h3>
+                <div class="list-content">
+                    <ul>
+                        <li><strong>변경 계획 확인:</strong> Claude Code가 무엇을 할 예정인지 파악</li>
+                        <li><strong>영향 범위 확인:</strong> 어떤 파일이 변경될 예정인지 확인</li>
+                        <li><strong>테스트 결과 확인:</strong> 테스트가 모두 통과했는지 확인</li>
+                        <li><strong>Git diff 검토:</strong> 실제 변경사항을 코드에서 확인</li>
+                        <li><strong>선택적 승인:</strong> 마음에 안 드는 부분은 거절하고 수정 요청</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>4️⃣ Iterative Refinement (반복적 개선)</h2>
+                <p>한 번에 완벽한 결과를 기대하지 않고, 여러 번의 반복으로 개선하는 것입니다.</p>
+
+                <h3>개념 설명</h3>
+                <p>첫 번째 결과가 완벽하지 않아도 괜찮습니다. Claude Code에게 피드백을 주고 개선하도록 하면 됩니다.</p>
+
+                <div class="example-box">
+                    <div class="example-title">❌ 나쁜 예시 (한 번에 완벽함 기대)</div>
+                    <div class="code-block"><code>claude
+사용자 가입 기능을 만들어줄래?
+
+# 뭔가 맞지 않으면 바로 포기
+</code></div>
+                </div>
+
+                <div class="example-box">
+                    <div class="example-title">✅ 좋은 예시 (반복적 개선)</div>
+                    <div class="code-block"><code>claude
+사용자 가입 기능을 만들어줄래?
+
+# 1차 결과를 확인
+# 테스트를 실행하고 결과를 본다
+
+claude
+회원가입 페이지의 UI를 더 개선해줄래?
+이메일 검증도 더 강력하게 해줄래?
+
+# 2차 개선사항을 확인
+
+claude
+비밀번호 리셋 기능도 추가해줄래?
+
+# 3차 기능 추가</code></div>
+                </div>
+
+                <h3>반복적 개선 팁</h3>
+                <div class="list-content">
+                    <ul>
+                        <li><strong>명확한 피드백:</strong> "이 부분이 마음에 안 들어"보다 "이렇게 바꿔줄래"</li>
+                        <li><strong>한 가지씩 개선:</strong> 여러 개를 동시에 요청하지 말고 하나씩</li>
+                        <li><strong>왜를 설명:</strong> 왜 개선이 필요한지 설명</li>
+                        <li><strong>성공 기준 제시:</strong> 완료 조건을 명확히</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>5️⃣ Autonomous Problem Solving (자율적 문제해결)</h2>
+                <p>Claude Code가 문제를 발견하고 자동으로 해결하도록 믿고 맡기는 것입니다.</p>
+
+                <h3>개념 설명</h3>
+                <p>Claude Code는 단순한 제안 도구가 아닙니다. 문제를 발견하고 그것을 자동으로 해결할 수 있습니다.</p>
+
+                <div class="example-box">
+                    <div class="example-title">❌ 나쁜 예시 (단순 명령)</div>
+                    <div class="code-block"><code>claude
+로그인 기능에 테스트를 작성해줄래?
+그리고 테스트를 실행해줄래?
+그 다음 결과를 보고 버그가 있으면 수정해줄래?</code></div>
+                </div>
+
+                <div class="example-box">
+                    <div class="example-title">✅ 좋은 예시 (자율적 해결)</div>
+                    <div class="code-block"><code>claude
+로그인 기능을 개선해줄래?
+테스트 커버리지를 올리고, 버그를 찾아서 수정해줄래.
+
+# Claude Code는 자동으로:
+# 1. 테스트 작성
+# 2. 테스트 실행
+# 3. 실패한 테스트 분석
+# 4. 버그 수정
+# 5. 재테스트
+# 6. 완료</code></div>
+                </div>
+
+                <h3>자율적 문제해결 팁</h3>
+                <div class="list-content">
+                    <ul>
+                        <li><strong>구체적인 목표 제시:</strong> "이것을 개선해"보다 "이렇게 되어야 해"</li>
+                        <li><strong>권한 위임:</strong> "어떻게 할지는 너에게 맡겨"라고 말하기</li>
+                        <li><strong>문제 설명:</strong> 해결 방법보다 문제 자체를 설명</li>
+                        <li><strong>신뢰와 감시의 균형:</strong> 완전히 맡기되, 중요한 순간엔 개입</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🎓 다음 단계</h2>
+                <p>이제 핵심 개념을 이해했습니다. 다음은 CLAUDE.md 설정을 배워봅시다:</p>
+                <div class="tip-box">
+                    <strong>👉 다음 섹션 "CLAUDE.md 설정"으로 진행하세요</strong>
+                    Claude Code가 당신의 프로젝트를 완벽히 이해하게 하는 CLAUDE.md 작성법을 배울 수 있습니다.
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="nav-buttons">
+                <a href="section-02.html" class="nav-button prev">← 이전: 설치 및 시작</a>
+                <a href="section-04.html" class="nav-button next">다음: CLAUDE.md 설정 →</a>
+            </div>
+            <p style="color: #999; font-size: 0.9em;">
+                이 가이드는 Anthropic Claude Code 공식 문서를 기반으로 작성되었습니다.<br>
+                최신 정보는 <a href="https://code.claude.com" style="color: #667eea;">code.claude.com</a>을 참고하세요.
+            </p>
+        </div>
+    </div>
+
+    <div class="back-to-top" id="backToTop">↑</div>
+
+    <script>
+        const backToTop = document.getElementById('backToTop');
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 300) {
+                backToTop.classList.add('show');
+            } else {
+                backToTop.classList.remove('show');
+            }
+        });
+        backToTop.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>성능 최적화 팁 - Claude Code 가이드</title>
+    <link rel="stylesheet" href="common-styles.css">
+    <style>
+        /* Section-specific styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--apple-gradient-hero);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--apple-shadow-lg);
+            overflow: hidden;
+        }
+
+        .header p {
+            opacity: 0.95;
+            font-size: 1.05em;
+        }
+
+        .section h2 {
+            color: var(--apple-blue);
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--apple-blue);
+        }
+
+        .section h3 {
+            color: var(--apple-dark);
+        }
+
+        .description {
+            background: rgba(0, 122, 255, 0.05);
+            padding: var(--space-md);
+            border-left: 4px solid var(--apple-blue);
+            margin-bottom: var(--space-md);
+            border-radius: var(--radius-sm);
+            line-height: 1.7;
+        }
+
+        .comparison-table th {
+            background: var(--apple-gradient-primary);
+        }
+
+        .list-content {
+            margin: var(--space-md) 0;
+            line-height: 2;
+        }
+
+        .list-content ul, .list-content ol {
+            margin-left: 20px;
+        }
+
+        .list-content li {
+            margin-bottom: 8px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-md);
+        }
+
+        .nav-button {
+            flex: 1;
+            padding: 12px 20px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: 600;
+            text-align: center;
+            transition: all var(--transition-normal);
+        }
+
+        .nav-button.prev {
+            background: var(--apple-gray);
+            color: var(--apple-text);
+        }
+
+        .nav-button.prev:hover {
+            background: #E8E8ED;
+            opacity: 1;
+        }
+
+        .nav-button.next {
+            background: var(--apple-blue);
+            color: white;
+        }
+
+        .nav-button.next:hover {
+            background: #0051D5;
+            transform: translateX(3px);
+            opacity: 1;
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--apple-blue);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: all var(--transition-normal);
+            z-index: 999;
+            font-size: 1.5em;
+            box-shadow: var(--apple-shadow-md);
+        }
+
+        .back-to-top.show {
+            opacity: 1;
+        }
+
+        .back-to-top:hover {
+            background: #0051D5;
+            transform: translateY(-5px);
+            box-shadow: var(--apple-shadow-lg);
+        }
+
+        @media (max-width: 768px) {
+            .nav-buttons {
+                flex-direction: column;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                border-radius: 0;
+            }
+            .back-to-top {
+                display: none;
+            }
+            .nav-buttons {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>9️⃣ 성능 최적화 팁</h1>
+            <p>Claude Code를 최대한 효율적으로 사용하기</p>
+        </div>
+
+        <div class="breadcrumb">
+            <a href="index.html">📍 홈</a> > <strong>성능 최적화 팁</strong>
+        </div>
+
+        <div class="content">
+            <div class="section">
+                <div class="description">
+                    Claude Code의 성능을 극대화하려면 프롬프팅, 컨텍스트 관리, 반복 전략이 중요합니다. 이 섹션에서는 실전 최적화 기법을 공유합니다.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>💬 프롬프팅 최적화</h2>
+
+                <h3>1. 구체적일수록 좋습니다</h3>
+                <div class="example-box">
+                    <div class="example-title">❌ 나쁜 예시 (모호함)</div>
+                    <div class="code-block"><code>claude
+버그를 수정해줄 수 있어?</code></div>
+                </div>
+
+                <div class="example-box">
+                    <div class="example-title">✅ 좋은 예시 (구체함)</div>
+                    <div class="code-block"><code>claude
+사용자가 로그인 페이지에서 이메일 입력 후 엔터를 누르면
+"TypeError: Cannot read property 'trim' of undefined"이 나.
+src/components/LoginForm.jsx 의 handleEmailChange 함수에서 발생.
+에러는 email이 undefined인 경우에 발생하는데,
+onChange 이벤트에서 event.target.value를 제대로 받지 못하는 것 같아.
+input의 name 속성이 제대로 설정되어 있는지 확인하고,
+null 체크를 추가해줄 수 있어?</code></div>
+                </div>
+
+                <h3>2. 맥락을 충분히 제공하세요</h3>
+                <div class="list-content">
+                    <ul>
+                        <li><strong>파일 경로:</strong> 정확한 파일 위치 제시</li>
+                        <li><strong>라인 번호:</strong> 문제 발생 위치</li>
+                        <li><strong>전체 스택 트레이스:</strong> 에러의 전체 맥락</li>
+                        <li><strong>배경 정보:</strong> 왜 이 작업을 하는지</li>
+                        <li><strong>제약 조건:</strong> 성능, 호환성 등의 요구사항</li>
+                    </ul>
+                </div>
+
+                <h3>3. 한 번에 하나씩</h3>
+                <div class="example-box">
+                    <div class="example-title">❌ 나쁜 예시 (너무 많음)</div>
+                    <div class="code-block"><code>claude
+데이터베이스 마이그레이션, API 엔드포인트 추가,
+프론트엔드 UI 변경, 테스트 작성, 배포 설정을
+모두 해줄 수 있어?</code></div>
+                </div>
+
+                <div class="example-box">
+                    <div class="example-title">✅ 좋은 예시 (단계적)</div>
+                    <div class="code-block"><code>claude
+먼저 데이터베이스 마이그레이션을 해줄 수 있어?
+다음 단계:
+- 사용자 테이블에 profile_picture 컬럼 추가
+- 기본값은 NULL
+- 마이그레이션 스크립트 작성
+
+테스트를 포함해줄래?</code></div>
+                </div>
+
+                <h3>4. 성공 기준을 명시하세요</h3>
+                <div class="code-block"><code>claude
+로그인 기능을 구현해줄 수 있어?
+
+성공 기준:
+- 정상 로그인: 올바른 자격증명으로 로그인 성공
+- 로그인 실패: 잘못된 비밀번호로 거절됨
+- 토큰: JWT 토큰 발급 및 저장
+- 보안: 비밀번호는 bcrypt로 해시됨
+- 테스트: 모든 시나리오의 테스트 포함
+
+완료 조건: 모든 테스트 통과</code></div>
+                </div>
+
+                <h3>5. 예시를 포함하세요</h3>
+                <div class="code-block"><code>claude
+API 응답 형식을 표준화해줄 수 있어?
+
+원하는 형식:
+{
+  "status": 200,
+  "data": { ... },
+  "error": null,
+  "timestamp": "2024-01-01T00:00:00Z"
+}
+
+에러 응답:
+{
+  "status": 400,
+  "data": null,
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "사용자 입력 검증 실패"
+  },
+  "timestamp": "2024-01-01T00:00:00Z"
+}</code></div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🪟 컨텍스트 윈도우 관리</h2>
+
+                <h3>컨텍스트 윈도우란?</h3>
+                <p>Claude Code가 한 번에 이해할 수 있는 정보의 양입니다. 큰 프로젝트에서는 이를 효율적으로 관리해야 합니다.</p>
+
+                <h3>1. /clear로 컨텍스트 초기화</h3>
+                <div class="code-block"><code>claude
+# 오래된 대화 맥락이 계속 유지됨
+...
+
+# 새로운 작업을 시작할 때 컨텍스트 초기화
+/clear
+
+claude
+새로운 작업을 시작해줄 수 있어?</code></div>
+
+                <h3>2. 파일 크기 관리</h3>
+                <p>매우 큰 파일(1000줄 이상)은 분할하는 것이 좋습니다:</p>
+                <div class="code-block"><code>❌ 나쁜 구조:
+- utils.js (3000줄)
+
+✅ 좋은 구조:
+- utils/
+  - string.js (500줄)
+  - array.js (500줄)
+  - date.js (500줄)</code></div>
+
+                <h3>3. 불필요한 파일 제외</h3>
+                <p>.claude/ignore 파일에서 분석할 필요 없는 파일을 제외합니다:</p>
+                <div class="code-block"><code>.claude/ignore:
+node_modules/
+*.log
+.git/
+build/
+dist/
+.DS_Store</code></div>
+
+                <h3>4. 주요 파일만 강조</h3>
+                <p>CLAUDE.md에서 가장 중요한 파일들을 명시합니다:</p>
+                <div class="code-block"><code>## 핵심 파일
+
+### 반드시 알아야 할 파일
+- src/api/index.js - API 진입점
+- src/models/User.js - 사용자 데이터 모델
+- src/middleware/auth.js - 인증 로직
+
+### 분석할 필요 없음
+- node_modules/
+- .git/</code></div>
+
+                <h3>5. Context Window 최적화 실전 예시</h3>
+
+                <p><strong>문제 상황:</strong> 대규모 모노레포 프로젝트에서 Claude Code가 느려지고, Context window 부족으로 파일을 제대로 읽지 못합니다.</p>
+
+                <div class="example-box">
+                    <div class="example-title">❌ Before: 최적화 전 CLAUDE.md (1,500 단어)</div>
+                    <div class="code-block"><code># 프로젝트 컨텍스트
+
+이 프로젝트는 대규모 e커머스 플랫폼입니다.
+
+## 기술 스택
+- Frontend: React 18, Next.js 14, TypeScript 5.2, Tailwind CSS...
+- Backend: Node.js 20, Express 4.18, PostgreSQL 15...
+- Infrastructure: AWS EC2, S3, CloudFront, Lambda...
+(... 500줄 계속)
+
+## API 엔드포인트 목록
+### User APIs
+- GET /api/users - 사용자 목록 조회
+  - Query params: page, limit, search, sort
+  - Response: { users: User[], total: number, page: number }
+  - Authentication: Required
+  - Rate limit: 100/min
+- POST /api/users - 사용자 생성
+  - Body: { email, password, name, phone }
+  - Response: { user: User, token: string }
+  - Validation: email must be unique...
+(... 200개 엔드포인트 × 10줄 = 2,000줄)
+
+## 데이터베이스 스키마
+### users 테이블
+- id: UUID, primary key
+- email: VARCHAR(255), unique, not null
+- password_hash: VARCHAR(255), not null
+(... 50개 테이블 상세 스키마)
+
+## 코딩 규칙
+(... 300줄)</code></div>
+                </div>
+
+                <div class="tip-box" style="background: #f8d7da; border-left-color: #721c24; color: #721c24;">
+                    <strong>⚠️ 문제점</strong>
+                    <ul>
+                        <li>CLAUDE.md: 1,500 단어 (항상 로드)</li>
+                        <li>Context window의 25% 소비</li>
+                        <li>실제로 필요한 정보는 10%뿐</li>
+                        <li>Claude가 최신 코드를 읽을 공간 부족</li>
+                    </ul>
+                </div>
+
+                <div class="example-box">
+                    <div class="example-title">✅ After: 최적화 후 구조</div>
+                    <p><strong>CLAUDE.md (200 단어)</strong></p>
+                    <div class="code-block"><code># 프로젝트 컨텍스트
+
+대규모 e커머스 플랫폼 (React + Node.js + PostgreSQL)
+
+## 핵심 규칙
+
+1. **TypeScript 필수**: any 금지, 모든 함수에 타입
+2. **API 응답 형식**: `{ data, error, timestamp }` 통일
+3. **에러 처리**: try-catch 필수
+4. **테스트**: 신규 기능은 테스트 포함
+
+## 코딩 스타일
+
+- React: Functional components, hooks
+- 파일명: kebab-case
+- 컴포넌트: PascalCase
+- 함수: camelCase
+
+## 상세 정보
+
+- API docs: `docs/api/README.md`
+- DB schema: `docs/database/schema.md`
+- 아키텍처: `docs/architecture/overview.md`</code></div>
+
+                    <p><strong>Skill: API Documentation (Progressive Disclosure)</strong></p>
+                    <div class="code-block"><code>---
+name: api-docs
+description: Use when working with API endpoints, need to know API structure, request/response formats, or authentication requirements
+---
+
+# API Documentation Skill
+
+## Quick Reference
+
+For detailed endpoint documentation, see:
+- User APIs → `references/users.md`
+- Product APIs → `references/products.md`
+- Order APIs → `references/orders.md`
+
+## Standard Patterns
+
+All APIs follow:
+- Response: `{ data, error, timestamp }`
+- Auth: Bearer token in header
+- Error codes: 400, 401, 404, 500
+
+---
+
+references/users.md (Claude가 필요할 때만 로드):
+... 200개 엔드포인트 상세 문서 ...</code></div>
+                </div>
+
+                <div class="tip-box">
+                    <strong>✅ 개선 결과</strong>
+                    <ul>
+                        <li>CLAUDE.md: 1,500 단어 → 200 단어 (87% 감소)</li>
+                        <li>Context 사용: 25% → 3%</li>
+                        <li>API 작업 시만 API Skill 로드 (필요시 추가 10%)</li>
+                        <li>코드 읽기 공간: 75% → 87% (16% 증가)</li>
+                        <li><strong>체감 속도: 2-3배 향상</strong></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🔄 효율적인 Iteration</h2>
+
+                <h3>1. 피드백 루프 최소화</h3>
+                <div class="example-box">
+                    <div class="example-title">❌ 나쁜 예시 (비효율적)</div>
+                    <div class="code-block"><code>claude
+함수를 만들어줄래?
+→ Claude Code가 함수 만듦
+→ "더 간단하게 할 수 있어?"
+→ Claude Code가 다시 만듦
+→ "테스트도 추가해줄 수 있어?"
+→ Claude Code가 테스트 추가</code></div>
+                </div>
+
+                <div class="example-box">
+                    <div class="example-title">✅ 좋은 예시 (효율적)</div>
+                    <div class="code-block"><code>claude
+함수를 만들어줄 수 있어?
+요구사항:
+1. 간단하고 읽기 쉬운 코드
+2. 엣지 케이스 처리 포함
+3. JSDoc 주석 포함
+4. Jest 테스트 코드 포함
+5. 모든 테스트 통과 후 완료</code></div>
+                </div>
+
+                <h3>2. 사전 검토로 재작업 줄이기</h3>
+                <div class="code-block"><code>claude --sandbox
+작업 수행 요청
+
+# 1단계: Claude Code가 변경 계획 제시
+# 2단계: 당신이 검토하고 피드백
+# 3단계: Claude Code가 수정
+# 4단계: 최종 승인</code></div>
+
+                <h3>3. 진행 상황 추적</h3>
+                <p>복잡한 작업에서는 진행 상황을 주기적으로 확인합니다:</p>
+                <div class="code-block"><code>claude
+사용자 인증 기능을 구현해줄 수 있어?
+
+단계별 작업:
+1. 데이터베이스 스키마 설계
+2. 사용자 모델 생성
+3. 로그인 API 구현
+4. 로그아웃 API 구현
+5. JWT 토큰 검증
+6. 테스트 작성
+
+진행 상황을 알려줄래? (예: 1/6 완료)</code></div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>⚠️ 피해야 할 실수들</h2>
+
+                <h3>1. 너무 넓은 범위</h3>
+                <div class="example-box">
+                    <div class="example-title">❌ 피해야 할 것</div>
+                    <div class="code-block"><code>claude
+전체 프로젝트를 현대화해줄 수 있어?</code></div>
+                </div>
+                <p>대신 구체적인 부분부터 시작하세요.</p>
+
+                <h3>2. 모호한 요구사항</h3>
+                <div class="example-box">
+                    <div class="example-title">❌ 피해야 할 것</div>
+                    <div class="code-block"><code>claude
+성능을 개선해줄 수 있어?</code></div>
+                </div>
+                <p>어떤 성능 문제가 있는지 구체적으로 설명하세요.</p>
+
+                <h3>3. 테스트 없이 진행</h3>
+                <div class="example-box">
+                    <div class="example-title">❌ 피해야 할 것</div>
+                    <div class="code-block"><code>claude
+이 코드를 리팩토링해줄 수 있어?
+(테스트 코드가 없음)</code></div>
+                </div>
+                <p>항상 테스트를 먼저 작성하거나 요청하세요.</p>
+
+                <h3>4. 중요한 파일을 무시</h3>
+                <div class="example-box">
+                    <div class="example-title">❌ 피해야 할 것</div>
+                    <div class="code-block"><code>claude
+CLAUDE.md를 작성하지 않고
+복잡한 작업 요청</code></div>
+                </div>
+                <p>Claude Code가 프로젝트를 제대로 이해할 수 있도록 하세요.</p>
+
+                <h3>5. 검토 없이 배포</h3>
+                <div class="example-box">
+                    <div class="example-title">❌ 피해야 할 것</div>
+                    <div class="code-block"><code>claude
+이것을 프로덕션에 배포해줄 수 있어?
+(변경사항을 확인하지 않음)</code></div>
+                </div>
+                <p>항상 변경사항을 검토한 후에 배포하세요.</p>
+
+                <h3>6. 책임 회피</h3>
+                <div class="example-box">
+                    <div class="example-title">❌ 피해야 할 것</div>
+                    <div class="code-block"><code>claude
+이것을 완벽하게 수정해줄 수 있어?
+(당신의 검토 없이 자동 배포)</code></div>
+                </div>
+                <p>Claude Code는 도구일 뿐, 최종 책임은 개발자에게 있습니다.</p>
+            </div>
+
+            <div class="section">
+                <h2>📊 성능 측정</h2>
+
+                <h3>효율성 지표</h3>
+                <table class="comparison-table">
+                    <tr>
+                        <th>지표</th>
+                        <th>측정 방법</th>
+                        <th>목표</th>
+                    </tr>
+                    <tr>
+                        <td>작업 시간</td>
+                        <td>Claude Code 실행 시간</td>
+                        <td>수동 작업의 50% 이하</td>
+                    </tr>
+                    <tr>
+                        <td>첫 시도 성공률</td>
+                        <td>수정 없이 통과한 비율</td>
+                        <td>70% 이상</td>
+                    </tr>
+                    <tr>
+                        <td>재작업 횟수</td>
+                        <td>피드백 후 수정 횟수</td>
+                        <td>평균 1-2회</td>
+                    </tr>
+                    <tr>
+                        <td>버그 발생</td>
+                        <td>배포 후 버그 수</td>
+                        <td>0</td>
+                    </tr>
+                </table>
+
+                <h3>성능 개선 점검표</h3>
+                <div class="list-content">
+                    <ul>
+                        <li>[ ] CLAUDE.md가 상세한가?</li>
+                        <li>[ ] 요구사항이 충분히 구체적인가?</li>
+                        <li>[ ] 프롬프트가 명확한가?</li>
+                        <li>[ ] 컨텍스트가 최적화되어 있는가?</li>
+                        <li>[ ] 테스트 계획이 있는가?</li>
+                        <li>[ ] 검토 프로세스가 있는가?</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🎓 다음 단계</h2>
+                <p>성능 최적화 팁을 배웠습니다. 마지막으로 자주 묻는 질문을 확인해봅시다:</p>
+                <div class="tip-box">
+                    <strong>👉 다음 섹션 "자주 묻는 질문"으로 진행하세요</strong>
+                    Claude Code 사용 중 발생할 수 있는 다양한 질문과 답변을 찾을 수 있습니다.
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="nav-buttons">
+                <a href="section-08.html" class="nav-button prev">← 이전: 조직 전체 도입</a>
+                <a href="section-10.html" class="nav-button next">다음: 자주 묻는 질문 →</a>
+            </div>
+            <p style="color: #999; font-size: 0.9em;">
+                이 가이드는 Anthropic Claude Code 공식 문서를 기반으로 작성되었습니다.<br>
+                최신 정보는 <a href="https://code.claude.com" style="color: #667eea;">code.claude.com</a>을 참고하세요.
+            </p>
+        </div>
+    </div>
+
+    <div class="back-to-top" id="backToTop">↑</div>
+
+    <script>
+        const backToTop = document.getElementById('backToTop');
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 300) {
+                backToTop.classList.add('show');
+            } else {
+                backToTop.classList.remove('show');
+            }
+        });
+        backToTop.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>
